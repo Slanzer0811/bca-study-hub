@@ -17,6 +17,8 @@ function buildTopics(unit:Row, unitLessons:Row[]):TopicItem[]{
  const numbered=headings.filter(h=>/^\d+\.\s/.test(h.title));
  const semantic=headings.filter(h=>h.level<=2&&!excluded.test(h.title)&&!/^\d+\.\d+\s/.test(h.title));
  const selected=numbered.length>=2?numbered:semantic.filter(h=>h.title.toLowerCase()!=="essential distinctions");
+ const syllabusLabels=String(unit.description||"").split(";").map(x=>x.trim()).filter(x=>x.length>2);
+ if(syllabusLabels.length>=2)return syllabusLabels.map((label,i)=>({title:label,content:"## "+label+"\\n\\n**Unit:** "+unit.title+"\\n\\n**Syllabus scope:** "+label+".\\n\\nThis topic is listed separately to follow the official syllabus. Detailed teaching notes for this topic will appear here as the unit content is completed.",sourceLesson:lesson,index:i}));
  if(selected.length>=2)return selected.map((h,i)=>{const next=headings.find(x=>x.start>h.start&&x.level<=h.level);return {title:h.title.replace(/^\d+\.\s*/,""),content:lines.slice(h.start,next?.start??lines.length).join("\n").trim(),sourceLesson:lesson,index:i}});
  const raw=String(unit.description||lesson.summary||"").replace(/[.]+$/,"");
  const labels=raw.split(/;|,(?![^()]*\))/).map(x=>x.trim()).filter(x=>x.length>2);
