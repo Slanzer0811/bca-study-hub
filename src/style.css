@@ -157,3 +157,20 @@
 .ai-chat-form .primary{flex:0 0 auto}
 .ai-disclaimer{font-size:10px;color:#8098b2;line-height:1.5;margin:13px 0 0}
 @media(max-width:620px){.teacher-ai-panel{padding:14px}.teacher-ai-tools{display:grid;grid-template-columns:1fr 1fr}.teacher-ai-tools button{justify-content:center;padding:10px 6px;font-size:10px}.ai-chat-form{align-items:stretch;flex-direction:column}.ai-chat-form .primary{align-self:flex-end}}
+
+/* Student personal notes */
+.topic-tabs{display:flex;gap:8px;margin:20px 0 22px;padding-bottom:10px;border-bottom:1px solid #2b3d54}
+.topic-tabs button{padding:10px 15px;border:1px solid #304861;border-radius:8px;background:#12243a;color:#9fb5ce;font-size:12px;font-weight:700}
+.topic-tabs button.active{background:#21476a;border-color:#5c91bb;color:#e0f2ff}
+.personal-notes-panel{padding:20px;border:1px solid #2c4560;border-radius:12px;background:linear-gradient(145deg,#12243a,#0d1a2b)}
+.personal-notes-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+.personal-notes-heading h2{font:700 18px Manrope;color:#eef6ff;margin:0 0 5px}
+.personal-notes-heading p,.personal-notes-hint{font-size:12px;line-height:1.6;color:#91a8c1;margin:0}
+.note-save-status{flex:0 0 auto;font-size:10px;color:#9ed6b2;background:#183a34;border:1px solid #2d6653;border-radius:20px;padding:6px 9px}
+.personal-notes-editor{display:block;width:100%;min-height:300px;resize:vertical;padding:16px;border:1px solid #304a66;border-radius:9px;background:#081626;color:#e3eefb;font:13px/1.75 'DM Sans',sans-serif;outline:none}
+.personal-notes-editor:focus{border-color:#69b4e8;box-shadow:0 0 0 3px #367eae22}
+.personal-notes-editor::placeholder{color:#7088a3}
+.personal-notes-hint{margin-top:10px}
+.notes-signin{padding:22px;border:1px dashed #3b5875;border-radius:10px;text-align:center}
+.notes-signin p{color:#a8bdd3;font-size:13px;line-height:1.6}
+@media(max-width:620px){.personal-notes-panel{padding:14px}.personal-notes-heading{flex-direction:column}.personal-notes-editor{min-height:240px}.topic-tabs button{flex:1}}
