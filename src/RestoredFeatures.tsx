@@ -36,8 +36,8 @@ export default function RestoredFeatures({page,onHome,onProfileComplete}:Props){
    const {error:uploadError}=await supabase.storage.from("lesson-media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
    if(uploadError)throw uploadError;
    const {data}=supabase.storage.from("lesson-media").getPublicUrl(path);
-   const alt=file.name.replace(/\\.[^.]+$/,"").replace(/[\\[\\]\\n]/g," ").trim()||"Lesson diagram";
-   EDIT({...edit,content_md:(edit.content_md||"").trimEnd()+"\\n\\n![ "+alt+" ]("+data.publicUrl+")\\n"});
+   const alt=file.name.replace(/\.[^.]+$/,"").replace(/[\[\]\n]/g," ").trim()||"Lesson diagram";
+   EDIT({...edit,content_md:(edit.content_md||"").trimEnd()+"\n\n![ "+alt+" ]("+data.publicUrl+")\n"});
    NOTICE("Image uploaded. Save the lesson to publish the updated notes.");
   }catch(e){NOTICE(e instanceof Error?e.message:"Image upload failed.");}
   finally{IMAGE_BUSY(false);}
