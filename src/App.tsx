@@ -9,39 +9,18 @@ type Page="home"|"semester"|"subject"|"unit"|"practicals"|"assignments"|"login"|
 
 type TopicItem={title:string;group:string;content:string;sourceLesson:Row;index:number};
 function buildTopics(unit:Row, unitLessons:Row[]):TopicItem[]{
- const lesson=unitLessons[0]; if(!lesson)return [];
- const md=String(lesson.content_md||"");
- const syllabus=String(unit.description||"");
- const lines=md.split("\n");
- const headings:{level:number;title:string;start:number}[]=[];
- lines.forEach((line,i)=>{const m=line.match(/^(#{1,6})\s+(.+)$/);if(m)headings.push({level:m[1].length,title:m[2].trim(),start:i})});
- const normalize=(value:string)=>value.toLowerCase().replace(/^\d+(?:\.\d+)*[.)]?\s*/,"").replace(/[^a-z0-9]+/g," ").trim();
- const sectionFor=(title:string)=>{
-  const target=normalize(title);
-  const heading=headings.find(h=>normalize(h.title)===target);
-  if(!heading)return "";
-  const next=headings.find(h=>h.start>heading.start&&h.level<=heading.level);
-  return lines.slice(heading.start+1,next?.start??lines.length).join("\n").trim();
- };
- if(syllabus.includes("||")) {
-  const items:TopicItem[]=[];
-  syllabus.split("||").map(x=>x.trim()).filter(Boolean).forEach(entry=>{
-   const split=entry.indexOf(":");
-   const group=(split>=0?entry.slice(0,split):entry).trim();
-   const subs=(split>=0?entry.slice(split+1):"").split(";").map(x=>x.trim()).filter(Boolean);
-   subs.forEach(title=>{
-    const body=sectionFor(title);
-    items.push({title,group,content:body||"## "+title+"\n\n**Unit:** "+unit.title+"\n\n**Topic:** "+group+"\n\nDetailed notes for this syllabus subtopic are being prepared.",sourceLesson:lesson,index:items.length});
-   });
-  });
-  return items;
- }
- const excluded=/^(learning outcomes|exam checkpoints|how to prepare this unit|coverage note|official syllabus coverage|unit \d+[:—-])/i;
- const numbered=headings.filter(h=>/^\d+\.\s/.test(h.title));
- const semantic=headings.filter(h=>h.level<=2&&!excluded.test(h.title)&&!/^\d+\.\d+\s/.test(h.title));
- const selected=numbered.length>=2?numbered:semantic.filter(h=>h.title.toLowerCase()!=="essential distinctions");
- if(selected.length>=2)return selected.map((h,i)=>{const next=headings.find(x=>x.start>h.start&&x.level<=h.level);return {title:h.title.replace(/^\d+\.\s*/,""),group:unit.title,content:lines.slice(h.start+1,next?.start??lines.length).join("\n").trim(),sourceLesson:lesson,index:i}});
- return [{title:unit.title,group:unit.title,content:md,sourceLesson:lesson,index:0}];
+ // A lesson is one parent topic. Keep its complete Markdown on a single page;
+ // headings inside that Markdown remain subtopics, never separate lesson pages.
+ return unitLessons
+  .filter(lesson=>lesson.is_published!==false)
+  .sort((a,b)=>(a.display_order??0)-(b.display_order??0))
+  .map((lesson,index)=>({
+   title:String(lesson.title||"Untitled topic"),
+   group:unit.title,
+   content:String(lesson.content_md||""),
+   sourceLesson:lesson,
+   index
+  }));
 }
 export default function App(){
  const [semesters,S]=useState<Row[]>([]),[subjects,J]=useState<Row[]>([]),[units,U]=useState<Row[]>([]),[lessons,L]=useState<Row[]>([]),[practicals,P]=useState<Row[]>([]),[questions,I]=useState<Row[]>([]);
