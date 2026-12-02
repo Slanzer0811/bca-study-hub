@@ -63,7 +63,7 @@ export default function App(){
  const [noteDirty,SET_NOTE_DIRTY]=useState(false);
  useEffect(()=>{if(!supabase){SET_PROFILE_GATE("incomplete");return}supabase.auth.getSession().then(({data})=>{SET_SIGNED_IN(!!data.session);if(!data.session)SET_PROFILE_GATE("incomplete")});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{SET_SIGNED_IN(!!session);SET_PROFILE_GATE(session?"checking":"incomplete")});return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{let live=true;async function check(){if(!supabase||!isSignedIn){SET_PROFILE_GATE("incomplete");return}const {data:{user}}=await supabase.auth.getUser();if(!user){if(live)SET_PROFILE_GATE("incomplete");return}const [{data,error},{data:admin}] = await Promise.all([supabase.from("study_hub_profiles").select("full_name,phone,student_id,semester,section,account_type").eq("user_id",user.id).maybeSingle(),supabase.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle()]);if(!live)return;const teacherComplete=data?.account_type==="teacher"&&!!data?.full_name?.trim()&&!!data?.phone?.trim();const studentComplete=!!data?.full_name?.trim()&&!!data?.phone?.trim()&&!!data?.student_id?.trim()&&!!data?.semester?.trim()&&["A","B","C"].includes((data?.section||"").toUpperCase());const complete=!!admin||(!error&&(teacherComplete||studentComplete));SET_PROFILE_GATE(complete?"complete":"incomplete")}void check();return()=>{live=false}},[isSignedIn]);
- const historyKey=(s:any)=>[s?.page||"home",s?.activeSemester?.id||"",s?.subject?.id||"",s?.activeUnit?.id||"",s?.tab||"units"].join("|");
+ const historyKey=(s:any)=>[s?.page||"home",s?.activeSemester?.id||"",s?.subject?.id||"",s?.activeUnit?.id||"",s?.tab||"units",s?.activeTopicIndex??0].join("|");
  const skipHistoryPush=useRef(false);
  const lastHistoryKey=useRef("");
  const currentSubjectId=useRef<string|null>(null);
@@ -80,7 +80,7 @@ export default function App(){
    window.history.pushState({bcaStudyHub:true,snapshot:current},"",window.location.href);
    lastHistoryKey.current=key;
   }
- },[page,activeSemester?.id,subject?.id,activeUnit?.id,tab]);
+ },[page,activeSemester?.id,subject?.id,activeUnit?.id,tab,activeTopicIndex]);
  useEffect(()=>{
   const onPopState=(event:PopStateEvent)=>{
    const saved=event.state?.bcaStudyHub?event.state.snapshot:null;
