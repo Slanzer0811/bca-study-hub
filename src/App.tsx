@@ -23,9 +23,10 @@ function buildTopics(unit:Row, unitLessons:Row[]):TopicItem[]{
   }));
 }
 export default function App(){
+ const restoredSnapshot=(typeof window!=="undefined"&&window.history.state?.bcaStudyHub?window.history.state.snapshot:null) as any;
  const [semesters,S]=useState<Row[]>([]),[subjects,J]=useState<Row[]>([]),[units,U]=useState<Row[]>([]),[lessons,L]=useState<Row[]>([]),[practicals,P]=useState<Row[]>([]),[questions,I]=useState<Row[]>([]);
- const [activeSemester,AS]=useState<Row|null>(null),[subject,A]=useState<Row|null>(null),[activeUnit,AU]=useState<Row|null>(null),[lesson,B]=useState<Row|null>(null),[activeTopicIndex,ATI]=useState(0);
- const [page,PG]=useState<Page>("home"),[tab,T]=useState("units"),[query,Q]=useState(""),[loading,G]=useState(true),[error,E]=useState(""),[sidebarOpen,SO]=useState(true),[mobileNav,MN]=useState(false);
+ const [activeSemester,AS]=useState<Row|null>(restoredSnapshot?.activeSemester||null),[subject,A]=useState<Row|null>(restoredSnapshot?.subject||null),[activeUnit,AU]=useState<Row|null>(restoredSnapshot?.activeUnit||null),[lesson,B]=useState<Row|null>(null),[activeTopicIndex,ATI]=useState(restoredSnapshot?.activeTopicIndex||0);
+ const [page,PG]=useState<Page>(restoredSnapshot?.page||"home"),[tab,T]=useState(restoredSnapshot?.tab||"units"),[query,Q]=useState(""),[loading,G]=useState(true),[error,E]=useState(""),[sidebarOpen,SO]=useState(true),[mobileNav,MN]=useState(false);
  const [isSignedIn,SET_SIGNED_IN]=useState(false);
  const [profileGate,SET_PROFILE_GATE]=useState<"checking"|"complete"|"incomplete">("checking");
  const [topicTab,SET_TOPIC_TAB]=useState<"official"|"personal">("official");
@@ -74,7 +75,17 @@ export default function App(){
  },[]);
  useEffect(()=>{currentSubjectId.current=subject?.id||null},[subject?.id]);
  useEffect(()=>{const media=window.matchMedia("(max-width: 850px)");const sync=()=>SO(!media.matches);sync();media.addEventListener("change",sync);return()=>media.removeEventListener("change",sync)},[]);
- useEffect(()=>{void home()},[]);
+ async function restoreSubject(subjectId:string){
+  if(!supabase)return;
+  G(true);E("");
+  const [u,l,p]=await Promise.all([
+   supabase.from("units").select("*").eq("subject_id",subjectId).order("display_order"),
+   supabase.from("lessons").select("*").eq("subject_id",subjectId).eq("is_published",true).order("display_order"),
+   supabase.from("practicals").select("*").eq("subject_id",subjectId).eq("is_published",true).order("display_order")
+  ]);
+  U(u.data||[]);L(l.data||[]);P(p.data||[]);E(u.error?.message||l.error?.message||p.error?.message||"");G(false);
+ }
+ useEffect(()=>{void home();if(restoredSnapshot?.subject?.id)void restoreSubject(restoredSnapshot.subject.id)},[]);
  async function home(){if(!supabase){E("Supabase environment variables are missing.");G(false);return}G(true);const [a,b,q]=await Promise.all([supabase.from("semesters").select("*").order("semester_number"),supabase.from("subjects").select("*").order("display_order"),supabase.from("important_questions").select("*").order("display_order")]);if(a.error||b.error||q.error)E(a.error?.message||b.error?.message||q.error?.message||"Unable to load");else{S(a.data||[]);J(b.data||[]);I(q.data||[])}G(false)}
  async function openSubject(s:Row){if(!supabase)return;AS(semesters.find(sem=>sem.id===s.semester_id)||null);A(s);B(null);AU(null);ATI(0);T("units");PG("subject");G(true);E("");const [u,l,p]=await Promise.all([supabase.from("units").select("*").eq("subject_id",s.id).order("display_order"),supabase.from("lessons").select("*").eq("subject_id",s.id).eq("is_published",true).order("display_order"),supabase.from("practicals").select("*").eq("subject_id",s.id).eq("is_published",true).order("display_order")]);U(u.data||[]);L(l.data||[]);P(p.data||[]);E(u.error?.message||l.error?.message||p.error?.message||"");G(false)}
  function openSemester(s:Row){AS(s);PG("semester");Q("")}
