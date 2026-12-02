@@ -113,8 +113,9 @@ export default function App(){
    SET_PERSONAL_NOTE("");SET_NOTE_READY_KEY("");SET_NOTE_DIRTY(false);SET_NOTE_STATUS("");SET_NOTE_LOADING(false);
    return;
   }
+  const client=supabase;
   SET_NOTE_LOADING(true);SET_NOTE_STATUS("");SET_NOTE_READY_KEY("");SET_NOTE_DIRTY(false);
-  supabase.from("student_topic_notes").select("content")
+  client.from("student_topic_notes").select("content")
    .eq("lesson_id",activeTopic.sourceLesson.id).eq("topic_key",activeTopicKey[0]).maybeSingle()
    .then(({data,error})=>{
     if(cancelled)return;
@@ -126,12 +127,13 @@ export default function App(){
  },[isSignedIn,noteScopeKey]);
  useEffect(()=>{
   if(!supabase||!isSignedIn||!activeTopic||!subject||!activeUnit||!noteDirty||noteReadyKey!==noteScopeKey||!noteScopeKey)return;
+  const client=supabase;
   const contentToSave=personalNote;
   const timer=window.setTimeout(async()=>{
    SET_NOTE_STATUS("Saving…");
-   const {data:{user},error:userError}=await supabase.auth.getUser();
+   const {data:{user},error:userError}=await client.auth.getUser();
    if(userError||!user){SET_NOTE_STATUS("Please sign in again to save.");return;}
-   const {error}=await supabase.from("student_topic_notes").upsert({
+   const {error}=await client.from("student_topic_notes").upsert({
     user_id:user.id,subject_id:subject.id,unit_id:activeUnit.id,
     lesson_id:activeTopic.sourceLesson.id,topic_key:activeTopicKey[0],
     topic_title:activeTopic.title,content:contentToSave,updated_at:new Date().toISOString()
