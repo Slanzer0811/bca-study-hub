@@ -54,7 +54,7 @@ export default function App(){
  const [noteLoading,SET_NOTE_LOADING]=useState(false);
  const [noteReadyKey,SET_NOTE_READY_KEY]=useState("");
  const [noteDirty,SET_NOTE_DIRTY]=useState(false);
- useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>SET_SIGNED_IN(!!data.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>SET_SIGNED_IN(!!session));return()=>subscription.unsubscribe()},[]);
+ useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>SET_SIGNED_IN(!!data.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{SET_SIGNED_IN(!!session);if(event==="SIGNED_IN")PG("login")});return()=>subscription.unsubscribe()},[]);
  const historyKey=(s:any)=>[s?.page||"home",s?.activeSemester?.id||"",s?.subject?.id||"",s?.activeUnit?.id||"",s?.tab||"units"].join("|");
  const skipHistoryPush=useRef(false);
  const lastHistoryKey=useRef("");
