@@ -25,7 +25,7 @@ function buildTopics(unit:Row, unitLessons:Row[]):TopicItem[]{
 export default function App(){
  const restoredSnapshot=(typeof window!=="undefined"&&window.history.state?.bcaStudyHub?window.history.state.snapshot:null) as any;
  const [semesters,S]=useState<Row[]>([]),[subjects,J]=useState<Row[]>([]),[units,U]=useState<Row[]>([]),[lessons,L]=useState<Row[]>([]),[practicals,P]=useState<Row[]>([]),[questions,I]=useState<Row[]>([]);
- const [activeSemester,AS]=useState<Row|null>(restoredSnapshot?.activeSemester||null),[subject,A]=useState<Row|null>(restoredSnapshot?.subject||null),[activeUnit,AU]=useState<Row|null>(restoredSnapshot?.activeUnit||null),[lesson,B]=useState<Row|null>(null),[activeTopicIndex,ATI]=useState(restoredSnapshot?.activeTopicIndex||0);
+ const [activeSemester,AS]=useState<Row|null>(restoredSnapshot?.activeSemester||null),[subject,A]=useState<Row|null>(restoredSnapshot?.subject||null),[activeUnit,AU]=useState<Row|null>(restoredSnapshot?.activeUnit||null),[lesson,B]=useState<Row|null>(null),[activeTopicIndex,ATI]=useState<number>(restoredSnapshot?.activeTopicIndex||0);
  const [page,PG]=useState<Page>(restoredSnapshot?.page||"home"),[tab,T]=useState(restoredSnapshot?.tab||"units"),[query,Q]=useState(""),[loading,G]=useState(true),[error,E]=useState(""),[sidebarOpen,SO]=useState(true),[mobileNav,MN]=useState(false);
  const [isSignedIn,SET_SIGNED_IN]=useState(false);
  const [profileGate,SET_PROFILE_GATE]=useState<"checking"|"complete"|"incomplete">("checking");
