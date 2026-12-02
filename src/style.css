@@ -114,3 +114,13 @@
  .unit-topic-sidebar.collapsed .sidebar-head{justify-content:space-between}
  .unit-topic-sidebar.collapsed .sidebar-head>div{display:grid}
 }
+
+
+/* Authentication and role-aware account screen */
+.google-auth{background:#f8fafc;color:#172033;border:1px solid #d7e0eb}
+.google-auth:hover{background:#e9f0f8}
+.auth-divider{display:flex;align-items:center;gap:12px;color:#8296ae;font-size:10px;letter-spacing:1.5px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;background:#2b4059;flex:1}
+.auth-footnote{margin:0;color:#8399b5;font-size:11px;line-height:1.6}
+.auth-card form{display:grid;gap:14px}
+.auth-card form .secondary{width:max-content}
