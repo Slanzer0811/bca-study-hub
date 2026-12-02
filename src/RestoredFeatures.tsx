@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import UserManagement,{ProfileSetup,ProfileEditor} from "./UserManagement";
 type Props={page:string;onHome:()=>void;onProfileComplete?:()=>void};
 type Row={id:string;[key:string]:any};
+const lessonMarkdownComponents={img:({src,alt,title}:any)=>{const settings=Object.fromEntries((title||"").split(";").map((part:string)=>part.split("=")));const width=/^(40|60|80|100)%$/.test(settings.width)?settings.width:"100%";const align=["left","center","right"].includes(settings.align)?settings.align:"center";return <figure className="lesson-image-figure" style={{textAlign:align as any}}><img src={src} alt={alt||""} style={{width,maxWidth:"100%",height:"auto",display:"block",margin:align==="left"?"0 auto 0 0":align==="right"?"0 0 0 auto":"0 auto"}}/>{alt&&<figcaption>{alt}</figcaption>}</figure>}};
 export default function RestoredFeatures({page,onHome,onProfileComplete}:Props){
  const [user,USER]=useState<any>(null),[admin,ADMIN]=useState(false),[completed,DONE]=useState<string[]>([]),[teacherSubjectIds,TEACHER_SUBJECTS]=useState<string[]>([]);
  const [profileComplete,PROFILE_COMPLETE]=useState<boolean|null>(null),[studentSection,STUDENT_SECTION]=useState("");
@@ -13,6 +14,7 @@ export default function RestoredFeatures({page,onHome,onProfileComplete}:Props){
  const [error,ERROR]=useState(""),[notice,NOTICE]=useState(""),[saving,SAVING]=useState(false);
  const [title,TITLE]=useState(""),[description,DESC]=useState(""),[subject,SUBJECT]=useState(""),[due,DUE]=useState(""),[selectedSections,SELECTED_SECTIONS]=useState<string[]>(["A","B","C"]);
  const [edit,EDIT]=useState<Row|null>(null),[tab,TAB]=useState("content");
+ const [imageWidth,IMAGE_WIDTH]=useState("80%"),[imageAlign,IMAGE_ALIGN]=useState("center"),[imageCaption,IMAGE_CAPTION]=useState("");
  const [aiDraft,AI_DRAFT]=useState(""),[aiPrompt,AI_PROMPT]=useState(""),[aiChat,AI_CHAT]=useState<{role:"user"|"assistant";content:string}[]>([]),[aiBusy,AI_BUSY]=useState(false),[requestBusy,REQUEST_BUSY]=useState(false),[imageBusy,IMAGE_BUSY]=useState(false);
  const canManageContent=admin||teacherSubjectIds.length>0;
  const editableLessons=admin?lessons:lessons.filter(l=>teacherSubjectIds.includes(l.subject_id));
@@ -36,8 +38,10 @@ export default function RestoredFeatures({page,onHome,onProfileComplete}:Props){
    const {error:uploadError}=await supabase.storage.from("lesson-media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
    if(uploadError)throw uploadError;
    const {data}=supabase.storage.from("lesson-media").getPublicUrl(path);
-   const alt=file.name.replace(/\.[^.]+$/,"").replace(/[\[\]\n]/g," ").trim()||"Lesson diagram";
-   EDIT({...edit,content_md:(edit.content_md||"").trimEnd()+"\n\n![ "+alt+" ]("+data.publicUrl+")\n"});
+   const alt=(imageCaption.trim()||file.name.replace(/\.[^.]+$/,"")).replace(/[\[\]\n]/g," ").trim()||"Lesson diagram";
+   const markdownImage="![ "+alt+" ]("+data.publicUrl+" \"width="+imageWidth+";align="+imageAlign+"\")";
+   EDIT({...edit,content_md:(edit.content_md||"").trimEnd()+"\n\n"+markdownImage+"\n"});
+   IMAGE_CAPTION("");
    NOTICE("Image uploaded. Save the lesson to publish the updated notes.");
   }catch(e){NOTICE(e instanceof Error?e.message:"Image upload failed.");}
   finally{IMAGE_BUSY(false);}
@@ -90,8 +94,8 @@ export default function RestoredFeatures({page,onHome,onProfileComplete}:Props){
      <h3>2. Make your changes</h3>
      <label>Lesson title<input value={edit.title} onChange={e=>EDIT({...edit,title:e.target.value})} required/></label>
      <label>Short description<textarea rows={2} value={edit.summary||""} onChange={e=>EDIT({...edit,summary:e.target.value})} placeholder="A short introduction students will see before the notes."/></label>
-     <label>Study notes<textarea className="markdown-editor" rows={18} value={edit.content_md||""} onChange={e=>EDIT({...edit,content_md:e.target.value})} placeholder="Write the lesson notes here. Headings, lists, tables and code blocks are supported."/></label>\n     <label className="image-upload-control"><span>Upload a diagram or image (PNG, JPG, WebP · max 8 MB)</span><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={imageBusy} onChange={e=>{const file=e.target.files?.[0];if(file)void uploadLessonImage(file);e.currentTarget.value="";}}/><small>{imageBusy?"Uploading image…":"The image is added to your lesson Markdown. Save changes when finished."}</small></label>
-     <details><summary>Preview how students will see these notes</summary><div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]}>{edit.content_md||""}</ReactMarkdown></div></details>
+     <label>Study notes<textarea className="markdown-editor" rows={18} value={edit.content_md||""} onChange={e=>EDIT({...edit,content_md:e.target.value})} placeholder="Write the lesson notes here. Headings, lists, tables and code blocks are supported."/></label>\n     <section className="lesson-image-editor"><h4><ImagePlus size={16}/> Diagram and image settings</h4><p className="muted">Choose how the image should appear in the student lesson before uploading it.</p><label>Caption<input value={imageCaption} onChange={e=>IMAGE_CAPTION(e.target.value)} placeholder="e.g. OSI seven-layer model"/></label><div className="profile-fields"><label>Image width<select value={imageWidth} onChange={e=>IMAGE_WIDTH(e.target.value)}><option value="40%">40% — small</option><option value="60%">60% — medium</option><option value="80%">80% — large</option><option value="100%">100% — full width</option></select></label><label>Alignment<select value={imageAlign} onChange={e=>IMAGE_ALIGN(e.target.value)}><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label></div><label className="image-upload-control"><span>Upload a diagram or image (PNG, JPG, WebP · max 8 MB)</span><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={imageBusy} onChange={e=>{const file=e.target.files?.[0];if(file)void uploadLessonImage(file);e.currentTarget.value="";}}/><small>{imageBusy?"Uploading image…":"Image is inserted at the end of the notes. You can move its Markdown line to another position."}</small></label></section>
+     <details><summary>Preview how students will see these notes</summary><div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]} components={lessonMarkdownComponents}>{edit.content_md||""}</ReactMarkdown></div></details>
      <label><input type="checkbox" checked={!!edit.is_published} onChange={e=>EDIT({...edit,is_published:e.target.checked})}/> Visible to students</label>
      <div className="admin-actions"><button className="primary" type="submit" disabled={saving}><Save/> {saving?"Saving…":"Save changes"}</button><button className="secondary" type="button" onClick={()=>{EDIT(null);NOTICE("")}}>Choose another lesson</button></div>
     </form>}
