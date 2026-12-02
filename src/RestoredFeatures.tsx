@@ -1,6 +1,6 @@
 import {useEffect,useState} from "react";
 import {supabase} from "./lib";
-import {ArrowLeft,CalendarDays,ClipboardList,ShieldCheck,Save,LogOut,MessageSquare,CheckCircle2,Sparkles,Send} from "lucide-react";
+import {ArrowLeft,CalendarDays,ClipboardList,ShieldCheck,Save,LogOut,MessageSquare,CheckCircle2,Sparkles,Send,ImagePlus} from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import UserManagement,{ProfileSetup,ProfileEditor} from "./UserManagement";
@@ -13,7 +13,7 @@ export default function RestoredFeatures({page,onHome,onProfileComplete}:Props){
  const [error,ERROR]=useState(""),[notice,NOTICE]=useState(""),[saving,SAVING]=useState(false);
  const [title,TITLE]=useState(""),[description,DESC]=useState(""),[subject,SUBJECT]=useState(""),[due,DUE]=useState(""),[selectedSections,SELECTED_SECTIONS]=useState<string[]>(["A","B","C"]);
  const [edit,EDIT]=useState<Row|null>(null),[tab,TAB]=useState("content");
- const [aiDraft,AI_DRAFT]=useState(""),[aiPrompt,AI_PROMPT]=useState(""),[aiChat,AI_CHAT]=useState<{role:"user"|"assistant";content:string}[]>([]),[aiBusy,AI_BUSY]=useState(false),[requestBusy,REQUEST_BUSY]=useState(false);
+ const [aiDraft,AI_DRAFT]=useState(""),[aiPrompt,AI_PROMPT]=useState(""),[aiChat,AI_CHAT]=useState<{role:"user"|"assistant";content:string}[]>([]),[aiBusy,AI_BUSY]=useState(false),[requestBusy,REQUEST_BUSY]=useState(false),[imageBusy,IMAGE_BUSY]=useState(false);
  const canManageContent=admin||teacherSubjectIds.length>0;
  const editableLessons=admin?lessons:lessons.filter(l=>teacherSubjectIds.includes(l.subject_id));
  const [name,NAME]=useState(""),[contactEmail,CONTACT_EMAIL]=useState(""),[message,MESSAGE]=useState(""),[sent,SENT]=useState(false);
@@ -25,6 +25,23 @@ export default function RestoredFeatures({page,onHome,onProfileComplete}:Props){
  async function publish(e:any){e.preventDefault();if(!supabase||!user||!admin)return;SAVING(true);NOTICE("");const r=await supabase.from("assignments").insert({title,description:description||null,subject_id:subject||null,due_at:new Date(due).toISOString(),target_section:null,target_sections:selectedSections,created_by:user.id,is_published:true});if(r.error)NOTICE(r.error.message);else{NOTICE("Assignment published.");TITLE("");DESC("");SUBJECT("");DUE("");SELECTED_SECTIONS(["A","B","C"]);const {data}=await supabase.from("assignments").select("*").eq("is_published",true).order("due_at");ASG(data||[])}SAVING(false)}
  async function remove(id:string){if(!supabase||!admin)return;const r=await supabase.from("assignments").delete().eq("id",id);if(r.error)NOTICE(r.error.message);else ASG(v=>v.filter(x=>x.id!==id))}
  async function save(e:any){e.preventDefault();if(!supabase||!canManageContent||!edit||(!admin&&!teacherSubjectIds.includes(edit.subject_id)))return;SAVING(true);const r=await supabase.from("lessons").update({title:edit.title,summary:edit.summary,content_md:edit.content_md,is_published:edit.is_published,updated_at:new Date().toISOString()}).eq("id",edit.id);NOTICE(r.error?.message||"Study notes saved.");if(!r.error)LESSONS(v=>v.map(x=>x.id===edit.id?edit:x));SAVING(false)}
+ async function uploadLessonImage(file:File){
+  if(!supabase||!edit||(!admin&&!teacherSubjectIds.includes(edit.subject_id)))return;
+  if(!file.type.startsWith("image/")){NOTICE("Choose an image file.");return;}
+  if(file.size>8*1024*1024){NOTICE("Image must be 8 MB or smaller.");return;}
+  IMAGE_BUSY(true);NOTICE("");
+  try{
+   const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,"-");
+   const path=edit.subject_id+"/"+edit.id+"/"+Date.now()+"-"+safeName;
+   const {error:uploadError}=await supabase.storage.from("lesson-media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+   if(uploadError)throw uploadError;
+   const {data}=supabase.storage.from("lesson-media").getPublicUrl(path);
+   const alt=file.name.replace(/\\.[^.]+$/,"").replace(/[\\[\\]\\n]/g," ").trim()||"Lesson diagram";
+   EDIT({...edit,content_md:(edit.content_md||"").trimEnd()+"\\n\\n![ "+alt+" ]("+data.publicUrl+")\\n"});
+   NOTICE("Image uploaded. Save the lesson to publish the updated notes.");
+  }catch(e){NOTICE(e instanceof Error?e.message:"Image upload failed.");}
+  finally{IMAGE_BUSY(false);}
+ }
  async function runAi(action:"improve"|"simplify"|"summarize"|"questions"|"chat",prompt=""){
   if(!supabase||!edit)return;
   AI_BUSY(true);NOTICE("");
@@ -73,7 +90,7 @@ export default function RestoredFeatures({page,onHome,onProfileComplete}:Props){
      <h3>2. Make your changes</h3>
      <label>Lesson title<input value={edit.title} onChange={e=>EDIT({...edit,title:e.target.value})} required/></label>
      <label>Short description<textarea rows={2} value={edit.summary||""} onChange={e=>EDIT({...edit,summary:e.target.value})} placeholder="A short introduction students will see before the notes."/></label>
-     <label>Study notes<textarea className="markdown-editor" rows={18} value={edit.content_md||""} onChange={e=>EDIT({...edit,content_md:e.target.value})} placeholder="Write the lesson notes here. Headings, lists, tables and code blocks are supported."/></label>
+     <label>Study notes<textarea className="markdown-editor" rows={18} value={edit.content_md||""} onChange={e=>EDIT({...edit,content_md:e.target.value})} placeholder="Write the lesson notes here. Headings, lists, tables and code blocks are supported."/></label>\n     <label className="image-upload-control"><span>Upload a diagram or image (PNG, JPG, WebP · max 8 MB)</span><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={imageBusy} onChange={e=>{const file=e.target.files?.[0];if(file)void uploadLessonImage(file);e.currentTarget.value="";}}/><small>{imageBusy?"Uploading image…":"The image is added to your lesson Markdown. Save changes when finished."}</small></label>
      <details><summary>Preview how students will see these notes</summary><div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]}>{edit.content_md||""}</ReactMarkdown></div></details>
      <label><input type="checkbox" checked={!!edit.is_published} onChange={e=>EDIT({...edit,is_published:e.target.checked})}/> Visible to students</label>
      <div className="admin-actions"><button className="primary" type="submit" disabled={saving}><Save/> {saving?"Saving…":"Save changes"}</button><button className="secondary" type="button" onClick={()=>{EDIT(null);NOTICE("")}}>Choose another lesson</button></div>
