@@ -40,3 +40,24 @@
 .practical-item{background:#111f33;border:1px solid #2a3c55;border-radius:12px;margin-bottom:10px;overflow:hidden}.practical-item summary{display:flex;align-items:center;gap:14px;cursor:pointer;padding:16px;color:#dceafa;list-style:none}.practical-item summary::-webkit-details-marker{display:none}.practical-item summary span{font-size:10px;color:#75bdf1;white-space:nowrap}.practical-item summary b{flex:1;font-size:13px}.practical-detail{padding:0 16px 18px}.panel-kicker{font-size:10px;letter-spacing:1.5px;color:#75bdf1;font-weight:700;margin:12px 0}.practical-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.code-panel,.output-panel,.instruction-panel,.viva-panel{border:1px solid #2a3e58;border-radius:10px;padding:14px;margin-top:12px;background:#0e1b2c}.code-panel pre,.output-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#07111e;padding:13px;border-radius:7px;color:#c3ddf4;font-size:11px;line-height:1.6;max-height:440px;overflow:auto}.copy-code{display:inline-flex;align-items:center;gap:6px;background:#1b3c5b;color:#a9d8ff;border:1px solid #345c7c;padding:7px 10px;border-radius:7px;font-size:11px}
 .viva-panel{color:#c8d8e9;font-size:12px}.viva-panel p{border-top:1px solid #2b3d54;padding-top:8px}.narrow{max-width:720px}
 @media(max-width:620px){.assignment-card{flex-wrap:wrap;gap:10px}.assignment-date{width:52px;min-width:52px}.due-chip{margin-left:62px}.practical-columns{grid-template-columns:1fr}.question-meta{flex-wrap:wrap}.lab-heading{align-items:flex-start;flex-direction:column}}
+
+/* Semester separation and syllabus-first topic navigation */
+.syllabus-sidebar{width:100%;position:sticky;top:88px;max-height:calc(100vh - 104px);overflow-y:auto;padding:14px 12px 18px;scrollbar-width:thin;scrollbar-color:#385b7c #101e31}
+.syllabus-sidebar .sidebar-head{position:sticky;top:-14px;z-index:2;background:#101e31;padding:8px 5px 13px;border-bottom:1px solid #263d57;margin-bottom:8px}
+.syllabus-sidebar .sidebar-head span{font-size:9px;color:#819bb8;letter-spacing:1px}
+.syllabus-sidebar .sidebar-unit{padding:0 0 12px;margin:0 0 10px;border-bottom:1px solid #26394f}
+.syllabus-sidebar .unit-nav{padding:10px 10px 8px}
+.syllabus-sidebar .unit-nav b{font-size:12px}
+.syllabus-sidebar .topic-links{margin:3px 0 0 9px;padding:2px 0 2px 10px;gap:2px}
+.syllabus-sidebar .topic-links button{display:flex;align-items:flex-start;gap:8px;width:100%;padding:8px 9px;color:#a9bdd4;font-size:11px;line-height:1.45;border-radius:7px}
+.syllabus-sidebar .topic-links button:hover,.syllabus-sidebar .topic-links button.topic-active{background:#1b3d5d;color:#c1e4ff}
+.topic-number{flex:0 0 19px;color:#6eafe2;font-size:9px;font-weight:700;padding-top:1px}
+.syllabus-sidebar .topic-active .topic-number{color:#c1e4ff}
+.unit-workspace{grid-template-columns:minmax(275px,320px) minmax(0,1fr);gap:24px}
+.semester-lab-group{margin:25px 0 38px}
+.semester-group-heading{padding:0 0 13px;margin-bottom:16px;border-bottom:1px solid #2a3d55}
+.semester-group-heading h2{font:800 24px Manrope;margin:7px 0 3px;color:#eaf3ff}
+.semester-group-heading p{margin:0;color:#8da4bf;font-size:12px}
+.semester-lab-group .subject small{letter-spacing:.7px}
+@media(max-width:850px){.unit-workspace{grid-template-columns:minmax(240px,275px) minmax(0,1fr)}}
+@media(max-width:620px){.syllabus-sidebar{position:relative;top:auto;max-height:58vh;margin-bottom:16px}.unit-workspace{display:grid;grid-template-columns:1fr;gap:14px}.syllabus-sidebar .sidebar-head{top:-14px}.semester-group-heading h2{font-size:21px}}
