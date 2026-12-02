@@ -1,6 +1,6 @@
 import {useEffect,useState} from "react";
 import {supabase} from "./lib";
-import {ArrowLeft,CalendarDays,ClipboardList,ShieldCheck,Save,LogOut,MessageSquare,CheckCircle2} from "lucide-react";
+import {ArrowLeft,CalendarDays,ClipboardList,ShieldCheck,Save,LogOut,MessageSquare,CheckCircle2,Sparkles,Send} from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 type Props={page:string;onHome:()=>void};
@@ -11,6 +11,7 @@ export default function RestoredFeatures({page,onHome}:Props){
  const [phone,PHONE]=useState(""),[otp,OTP]=useState(""),[otpSent,OTP_SENT]=useState(false),[error,ERROR]=useState(""),[notice,NOTICE]=useState(""),[saving,SAVING]=useState(false);
  const [title,TITLE]=useState(""),[description,DESC]=useState(""),[subject,SUBJECT]=useState(""),[due,DUE]=useState("");
  const [edit,EDIT]=useState<Row|null>(null),[tab,TAB]=useState("content");
+ const [aiDraft,AI_DRAFT]=useState(""),[aiPrompt,AI_PROMPT]=useState(""),[aiChat,AI_CHAT]=useState<{role:"user"|"assistant";content:string}[]>([]),[aiBusy,AI_BUSY]=useState(false);
  const canManageContent=admin||teacherSubjectIds.length>0;
  const editableLessons=admin?lessons:lessons.filter(l=>teacherSubjectIds.includes(l.subject_id));
  const [name,NAME]=useState(""),[contactEmail,CONTACT_EMAIL]=useState(""),[message,MESSAGE]=useState(""),[sent,SENT]=useState(false);
@@ -24,6 +25,19 @@ export default function RestoredFeatures({page,onHome}:Props){
  async function publish(e:any){e.preventDefault();if(!supabase||!user||!admin)return;SAVING(true);NOTICE("");const r=await supabase.from("assignments").insert({title,description:description||null,subject_id:subject||null,due_at:new Date(due).toISOString(),created_by:user.id,is_published:true});if(r.error)NOTICE(r.error.message);else{NOTICE("Assignment published.");TITLE("");DESC("");SUBJECT("");DUE("");const {data}=await supabase.from("assignments").select("*").eq("is_published",true).order("due_at");ASG(data||[])}SAVING(false)}
  async function remove(id:string){if(!supabase||!admin)return;const r=await supabase.from("assignments").delete().eq("id",id);if(r.error)NOTICE(r.error.message);else ASG(v=>v.filter(x=>x.id!==id))}
  async function save(e:any){e.preventDefault();if(!supabase||!canManageContent||!edit||(!admin&&!teacherSubjectIds.includes(edit.subject_id)))return;SAVING(true);const r=await supabase.from("lessons").update({title:edit.title,summary:edit.summary,content_md:edit.content_md,is_published:edit.is_published,updated_at:new Date().toISOString()}).eq("id",edit.id);NOTICE(r.error?.message||"Study notes saved.");if(!r.error)LESSONS(v=>v.map(x=>x.id===edit.id?edit:x));SAVING(false)}
+ async function runAi(action:"improve"|"simplify"|"summarize"|"questions"|"chat",prompt=""){
+  if(!supabase||!edit)return;
+  AI_BUSY(true);NOTICE("");
+  try{
+   const {data,error}=await supabase.functions.invoke("teacher-ai",{body:{lessonId:edit.id,action,prompt,history:aiChat}});
+   if(error)throw new Error(error.message||"Could not contact the AI assistant.");
+   if(data?.error)throw new Error(data.error);
+   if(typeof data?.text!=="string"||!data.text.trim())throw new Error("The AI did not return any text. Please try again.");
+   if(action==="chat"){AI_CHAT(v=>[...v,{role:"user",content:prompt},{role:"assistant",content:data.text}]);AI_PROMPT("");}
+   else AI_DRAFT(data.text);
+  }catch(e){NOTICE(e instanceof Error?e.message:"AI request failed.");}
+  finally{AI_BUSY(false);}
+ }
  async function loadSuggestions(){if(!supabase||!admin)return;const r=await supabase.from("suggestions").select("*").order("created_at",{ascending:false});if(r.error)NOTICE(r.error.message);else SUGGESTIONS(r.data||[])}
  async function send(e:any){e.preventDefault();if(!supabase)return;const r=await supabase.from("suggestions").insert({name:name||null,email:contactEmail||null,message});if(r.error)ERROR(r.error.message);else SENT(true)}
  const subjectName=(id:string|null)=>subjects.find(s=>s.id===id)?.name||"All subjects";
@@ -47,7 +61,7 @@ export default function RestoredFeatures({page,onHome}:Props){
     <h2>Update a lesson</h2>
     <p className="muted">First choose the lesson you want to change. You can then edit its title, short summary and notes.</p>
     <label>1. Choose a lesson
-     <select value={edit?.id||""} onChange={e=>{EDIT(editableLessons.find(x=>x.id===e.target.value)||null);NOTICE("")}}>
+     <select value={edit?.id||""} onChange={e=>{EDIT(editableLessons.find(x=>x.id===e.target.value)||null);AI_DRAFT("");AI_CHAT([]);AI_PROMPT("");NOTICE("")}}>
       <option value="">Select subject and lesson…</option>
       {editableLessons.map(l=><option key={l.id} value={l.id}>{subjectName(l.subject_id)} — {l.title}</option>)}
      </select>
@@ -62,6 +76,26 @@ export default function RestoredFeatures({page,onHome}:Props){
      <label><input type="checkbox" checked={!!edit.is_published} onChange={e=>EDIT({...edit,is_published:e.target.checked})}/> Visible to students</label>
      <div className="admin-actions"><button className="primary" type="submit" disabled={saving}><Save/> {saving?"Saving…":"Save changes"}</button><button className="secondary" type="button" onClick={()=>{EDIT(null);NOTICE("")}}>Choose another lesson</button></div>
     </form>}
+    {edit&&<section className="teacher-ai-panel">
+     <div className="teacher-ai-heading"><span className="teacher-ai-icon"><Sparkles/></span><div><h3>AI teaching assistant</h3><p>Get help improving this lesson. Nothing is changed until you apply and save it.</p></div></div>
+     <div className="teacher-ai-tools">
+      <button type="button" disabled={aiBusy} onClick={()=>void runAi("improve")}><Sparkles/> Improve notes</button>
+      <button type="button" disabled={aiBusy} onClick={()=>void runAi("simplify")}>Simplify language</button>
+      <button type="button" disabled={aiBusy} onClick={()=>void runAi("summarize")}>Make revision summary</button>
+      <button type="button" disabled={aiBusy} onClick={()=>void runAi("questions")}>Generate exam questions</button>
+     </div>
+     {aiBusy&&<p className="ai-working"><span className="ai-spinner"/> AI is preparing your response…</p>}
+     {aiDraft&&<div className="ai-draft"><div className="ai-draft-head"><b>AI draft — review before using</b><button type="button" className="secondary" onClick={()=>AI_DRAFT("")}>Discard</button></div><div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]}>{aiDraft}</ReactMarkdown></div><button type="button" className="primary" onClick={()=>{EDIT({...edit,content_md:aiDraft});AI_DRAFT("");}}>Use this draft in lesson</button></div>}
+     <div className="teacher-ai-chat">
+      <div className="ai-chat-title"><MessageSquare/> <b>Ask ChatGPT anything about this lesson</b></div>
+      {aiChat.length>0&&<div className="ai-chat-messages">{aiChat.map((m,i)=><div className={"ai-chat-message "+(m.role==="user"?"from-teacher":"from-ai")} key={i}><small>{m.role==="user"?"You":"Study Hub AI"}</small><div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div></div>)}</div>}
+      <form className="ai-chat-form" onSubmit={e=>{e.preventDefault();if(aiPrompt.trim()&&!aiBusy)void runAi("chat",aiPrompt.trim());}}>
+       <textarea rows={2} value={aiPrompt} onChange={e=>AI_PROMPT(e.target.value)} placeholder="E.g. Add a real-world example and explain the difficult terms…" />
+       <button type="submit" className="primary" disabled={aiBusy||!aiPrompt.trim()}><Send/> Ask AI</button>
+      </form>
+     </div>
+     <p className="ai-disclaimer">AI can make mistakes. Check technical details and syllabus coverage before publishing.</p>
+    </section>}
     {!edit&&<p className="muted">Your assigned subjects appear in the list above. Select a lesson to start editing.</p>}
    </section>}
    {admin&&tab==="assignments"&&<section className="admin-panel">
