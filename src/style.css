@@ -124,3 +124,36 @@
 .auth-footnote{margin:0;color:#8399b5;font-size:11px;line-height:1.6}
 .auth-card form{display:grid;gap:14px}
 .auth-card form .secondary{width:max-content}
+
+
+/* Teacher AI assistant */
+.teacher-ai-panel{margin-top:22px;padding:20px;border:1px solid #365777;border-radius:14px;background:linear-gradient(145deg,#142b43,#0f1d30)}
+.teacher-ai-heading{display:flex;align-items:center;gap:12px}
+.teacher-ai-icon{width:40px;height:40px;display:grid;place-items:center;flex:0 0 auto;border-radius:11px;background:#21476a;color:#a6d9ff}
+.teacher-ai-heading h3{font:700 17px Manrope;margin:0;color:#eef6ff}
+.teacher-ai-heading p{font-size:11px;color:#9db1c8;margin:5px 0 0;line-height:1.5}
+.teacher-ai-tools{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.teacher-ai-tools button{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #385a78;border-radius:8px;background:#1a3652;color:#b9dcf8;font-size:11px}
+.teacher-ai-tools button:hover{border-color:#78bde9;background:#214465}
+.teacher-ai-tools button:disabled{opacity:.5;cursor:not-allowed}
+.teacher-ai-tools svg,.ai-chat-title svg{width:15px;height:15px}
+.ai-working{display:flex;align-items:center;gap:9px;color:#a8cce8;font-size:12px}
+.ai-spinner{width:14px;height:14px;border:2px solid #365777;border-top-color:#8fd0ff;border-radius:50%;animation:ai-spin .8s linear infinite}
+@keyframes ai-spin{to{transform:rotate(360deg)}}
+.ai-draft{margin:16px 0;padding:15px;border:1px solid #456b8b;border-radius:10px;background:#0b1929}
+.ai-draft-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;color:#cde7fb;font-size:12px}
+.ai-draft .markdown{max-height:420px;overflow:auto;padding:3px 4px 12px}
+.ai-draft>.primary{margin-top:10px}
+.teacher-ai-chat{margin-top:18px;padding-top:17px;border-top:1px solid #2b4660}
+.ai-chat-title{display:flex;align-items:center;gap:8px;color:#cde5fa;font-size:12px}
+.ai-chat-messages{display:grid;gap:9px;margin:13px 0;max-height:420px;overflow:auto}
+.ai-chat-message{padding:11px 13px;border:1px solid #2d4760;border-radius:10px;background:#0d1a2a}
+.ai-chat-message.from-teacher{background:#18334d;border-color:#345b7c}
+.ai-chat-message>small{font-size:10px;font-weight:700;color:#84bce6}
+.ai-chat-message .markdown{font-size:12px;line-height:1.65}
+.ai-chat-message .markdown p:last-child{margin-bottom:0}
+.ai-chat-form{display:flex;align-items:flex-end;gap:9px;margin-top:12px}
+.ai-chat-form textarea{flex:1;min-width:0;resize:vertical;min-height:56px;background:#091626;border:1px solid #30445f;border-radius:8px;color:#eaf3ff;padding:11px 12px;font:12px/1.5 'DM Sans',sans-serif}
+.ai-chat-form .primary{flex:0 0 auto}
+.ai-disclaimer{font-size:10px;color:#8098b2;line-height:1.5;margin:13px 0 0}
+@media(max-width:620px){.teacher-ai-panel{padding:14px}.teacher-ai-tools{display:grid;grid-template-columns:1fr 1fr}.teacher-ai-tools button{justify-content:center;padding:10px 6px;font-size:10px}.ai-chat-form{align-items:stretch;flex-direction:column}.ai-chat-form .primary{align-self:flex-end}}
