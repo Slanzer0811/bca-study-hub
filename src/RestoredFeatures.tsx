@@ -3,6 +3,7 @@ import {supabase} from "./lib";
 import {ArrowLeft,CalendarDays,ClipboardList,ShieldCheck,Save,LogOut,MessageSquare,CheckCircle2,Sparkles,Send} from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import UserManagement from "./UserManagement";
 type Props={page:string;onHome:()=>void};
 type Row={id:string;[key:string]:any};
 export default function RestoredFeatures({page,onHome}:Props){
@@ -54,9 +55,10 @@ export default function RestoredFeatures({page,onHome}:Props){
   {!canManageContent?<div className="empty"><ShieldCheck/><h3>Editing access is not active</h3><p>Ask the Study Hub administrator to assign your account to a subject.</p></div>:<>
    <div className="tabs">
     <button className={tab==="content"?"active":""} onClick={()=>{TAB("content");EDIT(null)}}>Study material</button>
-    {admin&&<><button className={tab==="assignments"?"active":""} onClick={()=>{TAB("assignments");EDIT(null)}}>Assignments</button><button className={tab==="suggestions"?"active":""} onClick={()=>{TAB("suggestions");EDIT(null);void loadSuggestions()}}>Feedback</button></>}
+    {admin&&<><button className={tab==="users"?"active":""} onClick={()=>{TAB("users");EDIT(null)}}>Users</button><button className={tab==="assignments"?"active":""} onClick={()=>{TAB("assignments");EDIT(null)}}>Assignments</button><button className={tab==="suggestions"?"active":""} onClick={()=>{TAB("suggestions");EDIT(null);void loadSuggestions()}}>Feedback</button></>}
    </div>
    {notice&&<p className="admin-notice">{notice}</p>}
+   {tab==="users"&&admin&&<UserManagement/>}
    {tab==="content"&&<section className="admin-panel">
     <h2>Update a lesson</h2>
     <p className="muted">First choose the lesson you want to change. You can then edit its title, short summary and notes.</p>
