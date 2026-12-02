@@ -23,7 +23,7 @@ function buildTopics(unit:Row, unitLessons:Row[]):TopicItem[]{
  if(labels.length<2)return [{title:unit.title,content:md,sourceLesson:lesson,index:0}];
  return labels.map((label,i)=>({title:label.replace(/^and\s+/i,""),content:"## "+label+"\n\n**Unit:** "+unit.title+"\n\n**Syllabus scope:** "+label+".\n\nThis is a separate topic page within the unit. The complete unit overview remains available through the unit heading.",sourceLesson:lesson,index:i}));
 }
-\nexport default function App(){
+export default function App(){
  const [semesters,S]=useState<Row[]>([]),[subjects,J]=useState<Row[]>([]),[units,U]=useState<Row[]>([]),[lessons,L]=useState<Row[]>([]),[practicals,P]=useState<Row[]>([]),[questions,I]=useState<Row[]>([]);
  const [activeSemester,AS]=useState<Row|null>(null),[subject,A]=useState<Row|null>(null),[activeUnit,AU]=useState<Row|null>(null),[lesson,B]=useState<Row|null>(null),[activeTopicIndex,ATI]=useState(0);
  const [page,PG]=useState<Page>("home"),[tab,T]=useState("units"),[query,Q]=useState(""),[loading,G]=useState(true),[error,E]=useState(""),[sidebarOpen,SO]=useState(true),[mobileNav,MN]=useState(false);
