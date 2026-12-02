@@ -7,7 +7,8 @@ import UserManagement,{ProfileSetup,ProfileEditor} from "./UserManagement";
 type Props={page:string;onHome:()=>void};
 type Row={id:string;[key:string]:any};
 export default function RestoredFeatures({page,onHome}:Props){
- const [user,USER]=useState<any>(null),[admin,ADMIN]=useState(false),[completed,DONE]=useState<string[]>([]),[teacherSubjectIds,TEACHER_SUBJECTS]=useState<string[]>([]);\n const [profileComplete,PROFILE_COMPLETE]=useState<boolean|null>(null);
+ const [user,USER]=useState<any>(null),[admin,ADMIN]=useState(false),[completed,DONE]=useState<string[]>([]),[teacherSubjectIds,TEACHER_SUBJECTS]=useState<string[]>([]);
+ const [profileComplete,PROFILE_COMPLETE]=useState<boolean|null>(null);
  const [assignments,ASG]=useState<Row[]>([]),[lessons,LESSONS]=useState<Row[]>([]),[subjects,SUBJECTS]=useState<Row[]>([]),[suggestions,SUGGESTIONS]=useState<Row[]>([]);
  const [phone,PHONE]=useState(""),[otp,OTP]=useState(""),[otpSent,OTP_SENT]=useState(false),[error,ERROR]=useState(""),[notice,NOTICE]=useState(""),[saving,SAVING]=useState(false);
  const [title,TITLE]=useState(""),[description,DESC]=useState(""),[subject,SUBJECT]=useState(""),[due,DUE]=useState("");
@@ -58,7 +59,8 @@ export default function RestoredFeatures({page,onHome}:Props){
     {admin&&<><button className={tab==="users"?"active":""} onClick={()=>{TAB("users");EDIT(null)}}>Users</button><button className={tab==="assignments"?"active":""} onClick={()=>{TAB("assignments");EDIT(null)}}>Assignments</button><button className={tab==="suggestions"?"active":""} onClick={()=>{TAB("suggestions");EDIT(null);void loadSuggestions()}}>Feedback</button></>}
    </div>
    {notice&&<p className="admin-notice">{notice}</p>}
-   {tab==="users"&&admin&&<UserManagement/>}\n   {tab==="content"&&<section className="admin-panel">
+   {tab==="users"&&admin&&<UserManagement/>}
+   {tab==="content"&&<section className="admin-panel">
     <h2>Update a lesson</h2>
     <p className="muted">First choose the lesson you want to change. You can then edit its title, short summary and notes.</p>
     <label>1. Choose a lesson
