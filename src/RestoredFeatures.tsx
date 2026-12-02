@@ -11,7 +11,8 @@ export default function RestoredFeatures({page,onHome}:Props){
  const [phone,PHONE]=useState(""),[otp,OTP]=useState(""),[otpSent,OTP_SENT]=useState(false),[error,ERROR]=useState(""),[notice,NOTICE]=useState(""),[saving,SAVING]=useState(false);
  const [title,TITLE]=useState(""),[description,DESC]=useState(""),[subject,SUBJECT]=useState(""),[due,DUE]=useState("");
  const [edit,EDIT]=useState<Row|null>(null),[tab,TAB]=useState("content");
- const canManageContent=admin||teacherSubjectIds.length>0;\n const editableLessons=admin?lessons:lessons.filter(l=>teacherSubjectIds.includes(l.subject_id));
+ const canManageContent=admin||teacherSubjectIds.length>0;
+ const editableLessons=admin?lessons:lessons.filter(l=>teacherSubjectIds.includes(l.subject_id));
  const [name,NAME]=useState(""),[contactEmail,CONTACT_EMAIL]=useState(""),[message,MESSAGE]=useState(""),[sent,SENT]=useState(false);
  useEffect(()=>{if(!supabase)return;supabase.auth.getUser().then(({data})=>USER(data.user));const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>USER(s?.user??null));return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{async function load(){if(!supabase)return;const [a,b,c]=await Promise.all([supabase.from("assignments").select("*").eq("is_published",true).order("due_at"),supabase.from("lessons").select("*").order("display_order"),supabase.from("subjects").select("*").order("display_order")]);if(a.error||b.error||c.error)ERROR(a.error?.message||b.error?.message||c.error?.message||"Could not load");ASG(a.data||[]);LESSONS(b.data||[]);SUBJECTS(c.data||[])}void load()},[]);
