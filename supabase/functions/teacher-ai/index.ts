@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
     const action = typeof body.action === "string" ? body.action : "";
     const prompt = typeof body.prompt === "string" ? body.prompt.slice(0, 4000) : "";
     const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
-    if (!lessonId || !(action in taskInstructions)) return json({ error: "Choose a lesson and a valid AI action." }, 400);
+    if (!lessonId || !Object.hasOwn(taskInstructions, action)) return json({ error: "Choose a lesson and a valid AI action." }, 400);
     if (action === "chat" && !prompt.trim()) return json({ error: "Write a message for the AI assistant." }, 400);
 
     const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
