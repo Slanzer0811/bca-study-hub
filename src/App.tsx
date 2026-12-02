@@ -43,7 +43,7 @@ function buildTopics(unit:Row, unitLessons:Row[]):TopicItem[]{
   }));
 }
 export default function App(){
- const restoredSnapshot=(typeof window!=="undefined"&&window.history.state?.bcaStudyHub?window.history.state.snapshot:null) as any;
+ const restoredSnapshot=(typeof window!=="undefined"?(window.history.state?.bcaStudyHub?window.history.state.snapshot:(()=>{try{return JSON.parse(window.sessionStorage.getItem("bcaStudyHubSnapshot")||"null")}catch{return null}})()):null) as any;
  const [semesters,S]=useState<Row[]>([]),[subjects,J]=useState<Row[]>([]),[units,U]=useState<Row[]>([]),[lessons,L]=useState<Row[]>([]),[practicals,P]=useState<Row[]>([]),[questions,I]=useState<Row[]>([]);
  const [activeSemester,AS]=useState<Row|null>(restoredSnapshot?.activeSemester||null),[subject,A]=useState<Row|null>(restoredSnapshot?.subject||null),[activeUnit,AU]=useState<Row|null>(restoredSnapshot?.activeUnit||null),[lesson,B]=useState<Row|null>(null),[activeTopicIndex,ATI]=useState<number>(restoredSnapshot?.activeTopicIndex||0);
  const [page,PG]=useState<Page>(restoredSnapshot?.page||"home"),[tab,T]=useState(restoredSnapshot?.tab||"units"),[query,Q]=useState(""),[loading,G]=useState(true),[error,E]=useState(""),[sidebarOpen,SO]=useState(true),[mobileNav,MN]=useState(false);
@@ -55,7 +55,7 @@ export default function App(){
  const [noteLoading,SET_NOTE_LOADING]=useState(false);
  const [noteReadyKey,SET_NOTE_READY_KEY]=useState("");
  const [noteDirty,SET_NOTE_DIRTY]=useState(false);
- useEffect(()=>{if(!supabase){SET_PROFILE_GATE("incomplete");return}supabase.auth.getSession().then(({data})=>{SET_SIGNED_IN(!!data.session);if(!data.session)SET_PROFILE_GATE("incomplete")});const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{SET_SIGNED_IN(!!session);SET_PROFILE_GATE(session?"checking":"incomplete");if(event==="SIGNED_IN")PG("home")});return()=>subscription.unsubscribe()},[]);
+ useEffect(()=>{if(!supabase){SET_PROFILE_GATE("incomplete");return}supabase.auth.getSession().then(({data})=>{SET_SIGNED_IN(!!data.session);if(!data.session)SET_PROFILE_GATE("incomplete")});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{SET_SIGNED_IN(!!session);SET_PROFILE_GATE(session?"checking":"incomplete")});return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{let live=true;async function check(){if(!supabase||!isSignedIn){SET_PROFILE_GATE("incomplete");return}const {data:{user}}=await supabase.auth.getUser();if(!user){if(live)SET_PROFILE_GATE("incomplete");return}const [{data,error},{data:admin}] = await Promise.all([supabase.from("study_hub_profiles").select("full_name,phone,student_id,semester,section,account_type").eq("user_id",user.id).maybeSingle(),supabase.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle()]);if(!live)return;const teacherComplete=data?.account_type==="teacher"&&!!data?.full_name?.trim()&&!!data?.phone?.trim();const studentComplete=!!data?.full_name?.trim()&&!!data?.phone?.trim()&&!!data?.student_id?.trim()&&!!data?.semester?.trim()&&["A","B","C"].includes((data?.section||"").toUpperCase());const complete=!!admin||(!error&&(teacherComplete||studentComplete));SET_PROFILE_GATE(complete?"complete":"incomplete")}void check();return()=>{live=false}},[isSignedIn]);
  const historyKey=(s:any)=>[s?.page||"home",s?.activeSemester?.id||"",s?.subject?.id||"",s?.activeUnit?.id||"",s?.tab||"units"].join("|");
  const skipHistoryPush=useRef(false);
@@ -63,12 +63,12 @@ export default function App(){
  const currentSubjectId=useRef<string|null>(null);
  const snapshot=()=>({page,activeSemester,subject,activeUnit,tab,activeTopicIndex});
  useEffect(()=>{
-  const initial=snapshot();const key=historyKey(initial);
+  const initial=snapshot();const key=historyKey(initial);try{window.sessionStorage.setItem("bcaStudyHubSnapshot",JSON.stringify(initial))}catch{}
   if(!window.history.state?.bcaStudyHub){window.history.replaceState({bcaStudyHub:true,snapshot:initial},"",window.location.href);}
   lastHistoryKey.current=key;
  },[]);
  useEffect(()=>{
-  const current=snapshot();const key=historyKey(current);
+  const current=snapshot();const key=historyKey(current);try{window.sessionStorage.setItem("bcaStudyHubSnapshot",JSON.stringify(current))}catch{}
   if(skipHistoryPush.current){skipHistoryPush.current=false;lastHistoryKey.current=key;return;}
   if(lastHistoryKey.current!==key){
    window.history.pushState({bcaStudyHub:true,snapshot:current},"",window.location.href);
