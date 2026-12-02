@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState} from "react";
+import React,{useEffect,useMemo,useState} from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {BookOpen,GraduationCap,Search,ChevronRight,ArrowLeft,FlaskConical,Code2,Layers,Menu,X,Home,PanelLeftClose,PanelLeftOpen} from "lucide-react";
