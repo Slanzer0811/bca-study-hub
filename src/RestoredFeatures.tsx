@@ -13,7 +13,7 @@ export default function RestoredFeatures({page,onHome,onProfileComplete}:Props){
  const [assignments,ASG]=useState<Row[]>([]),[lessons,LESSONS]=useState<Row[]>([]),[subjects,SUBJECTS]=useState<Row[]>([]),[suggestions,SUGGESTIONS]=useState<Row[]>([]),[subjectRequests,SUBJECT_REQUESTS]=useState<Row[]>([]),[requestedSubjects,REQUESTED_SUBJECTS]=useState<string[]>([]);
  const [error,ERROR]=useState(""),[notice,NOTICE]=useState(""),[saving,SAVING]=useState(false);
  const [title,TITLE]=useState(""),[description,DESC]=useState(""),[subject,SUBJECT]=useState(""),[due,DUE]=useState(""),[selectedSections,SELECTED_SECTIONS]=useState<string[]>(["A","B","C"]);
- const [edit,EDIT]=useState<Row|null>(null),[tab,TAB]=useState("content");
+ const [edit,EDIT]=useState<Row|null>(null),[tab,TAB]=useState("assignments");
  const [imageWidth,IMAGE_WIDTH]=useState("80%"),[imageAlign,IMAGE_ALIGN]=useState("center"),[imageCaption,IMAGE_CAPTION]=useState("");
  const [aiDraft,AI_DRAFT]=useState(""),[aiPrompt,AI_PROMPT]=useState(""),[aiChat,AI_CHAT]=useState<{role:"user"|"assistant";content:string}[]>([]),[aiBusy,AI_BUSY]=useState(false),[requestBusy,REQUEST_BUSY]=useState(false),[imageBusy,IMAGE_BUSY]=useState(false);
  const canManageContent=admin||teacherSubjectIds.length>0;
@@ -70,57 +70,14 @@ export default function RestoredFeatures({page,onHome,onProfileComplete}:Props){
   <button className="back" onClick={onHome}><ArrowLeft/> Home</button>
   <section className="subject-banner">
    <span className="eyebrow">{admin?"ADMIN WORKSPACE":canManageContent?"TEACHER WORKSPACE":"SUBJECT ACCESS"}</span>
-   <h1>{canManageContent||admin?"Manage study material":"Request subject access"}</h1>
-   <p>{canManageContent||admin?"A simple place to update lessons and keep students' learning resources up to date.":"Choose the subjects you want to teach. The administrator will review each request separately."}</p>
+   <h1>{admin?"Admin workspace":canManageContent?"Teacher workspace":"Request subject access"}</h1>
+   <p>{admin?"Manage users, assignments and feedback here. Edit published notes from the Official Notes page.":canManageContent?"Open a subject and edit its published notes directly from the Official Notes page.":"Choose the subjects you want to teach. The administrator will review each request separately."}</p>
   </section>
   {!canManageContent?<>{user?subjectRequestPanel:<div className="empty"><ShieldCheck/><h3>Sign in to request subject access</h3><p>Sign in to your Study Hub account first, then return here to request access.</p></div>}</>:<>
-   <div className="tabs">
-    <button className={tab==="content"?"active":""} onClick={()=>{TAB("content");EDIT(null)}}>Study material</button>
-    {!admin&&<button className={tab==="requests"?"active":""} onClick={()=>{TAB("requests");EDIT(null)}}>Request subjects</button>}{admin&&<><button className={tab==="users"?"active":""} onClick={()=>{TAB("users");EDIT(null)}}>Users</button><button className={tab==="assignments"?"active":""} onClick={()=>{TAB("assignments");EDIT(null)}}>Assignments</button><button className={tab==="suggestions"?"active":""} onClick={()=>{TAB("suggestions");EDIT(null);void loadSuggestions()}}>Feedback</button></>}
-   </div>
+   {admin&&<div className="tabs"><button className={tab==="assignments"?"active":""} onClick={()=>TAB("assignments")}>Assignments</button><button className={tab==="users"?"active":""} onClick={()=>TAB("users")}>Users</button><button className={tab==="suggestions"?"active":""} onClick={()=>{TAB("suggestions");void loadSuggestions()}}>Feedback</button></div>}
    {notice&&<p className="admin-notice">{notice}</p>}
    {tab==="users"&&admin&&<UserManagement/>}\n   {!admin&&tab==="requests"&&subjectRequestPanel}
-   {tab==="content"&&<section className="admin-panel">
-    <h2>Update a lesson</h2>
-    <p className="muted">First choose the lesson you want to change. You can then edit its title, short summary and notes.</p>
-    <label>1. Choose a lesson
-     <select value={edit?.id||""} onChange={e=>{EDIT(editableLessons.find(x=>x.id===e.target.value)||null);AI_DRAFT("");AI_CHAT([]);AI_PROMPT("");NOTICE("")}}>
-      <option value="">Select subject and lesson…</option>
-      {editableLessons.map(l=><option key={l.id} value={l.id}>{subjectName(l.subject_id)} — {l.title}</option>)}
-     </select>
-    </label>
-    {edit&&<form className="admin-form" onSubmit={save}>
-     <div className="divider"></div>
-     <h3>2. Make your changes</h3>
-     <label>Lesson title<input value={edit.title} onChange={e=>EDIT({...edit,title:e.target.value})} required/></label>
-     <label>Short description<textarea rows={2} value={edit.summary||""} onChange={e=>EDIT({...edit,summary:e.target.value})} placeholder="A short introduction students will see before the notes."/></label>
-     <label>Study notes<textarea className="markdown-editor" rows={18} value={edit.content_md||""} onChange={e=>EDIT({...edit,content_md:e.target.value})} placeholder="Write the lesson notes here. Headings, lists, tables and code blocks are supported."/></label>\n     <section className="lesson-image-editor"><h4><ImagePlus size={16}/> Diagram and image settings</h4><p className="muted">Choose how the image should appear in the student lesson before uploading it.</p><label>Caption<input value={imageCaption} onChange={e=>IMAGE_CAPTION(e.target.value)} placeholder="e.g. OSI seven-layer model"/></label><div className="profile-fields"><label>Image width<select value={imageWidth} onChange={e=>IMAGE_WIDTH(e.target.value)}><option value="40%">40% — small</option><option value="60%">60% — medium</option><option value="80%">80% — large</option><option value="100%">100% — full width</option></select></label><label>Alignment<select value={imageAlign} onChange={e=>IMAGE_ALIGN(e.target.value)}><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label></div><label className="image-upload-control"><span>Upload a diagram or image (PNG, JPG, WebP · max 8 MB)</span><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={imageBusy} onChange={e=>{const file=e.target.files?.[0];if(file)void uploadLessonImage(file);e.currentTarget.value="";}}/><small>{imageBusy?"Uploading image…":"Image is inserted at the end of the notes. You can move its Markdown line to another position."}</small></label></section>
-     <details><summary>Preview how students will see these notes</summary><div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]} components={lessonMarkdownComponents}>{edit.content_md||""}</ReactMarkdown></div></details>
-     <label><input type="checkbox" checked={!!edit.is_published} onChange={e=>EDIT({...edit,is_published:e.target.checked})}/> Visible to students</label>
-     <div className="admin-actions"><button className="primary" type="submit" disabled={saving}><Save/> {saving?"Saving…":"Save changes"}</button><button className="secondary" type="button" onClick={()=>{EDIT(null);NOTICE("")}}>Choose another lesson</button></div>
-    </form>}
-    {edit&&<section className="teacher-ai-panel">
-     <div className="teacher-ai-heading"><span className="teacher-ai-icon"><Sparkles/></span><div><h3>AI teaching assistant</h3><p>Get help improving this lesson. Nothing is changed until you apply and save it.</p></div></div>
-     <div className="teacher-ai-tools">
-      <button type="button" disabled={aiBusy} onClick={()=>void runAi("improve")}><Sparkles/> Improve notes</button>
-      <button type="button" disabled={aiBusy} onClick={()=>void runAi("simplify")}>Simplify language</button>
-      <button type="button" disabled={aiBusy} onClick={()=>void runAi("summarize")}>Make revision summary</button>
-      <button type="button" disabled={aiBusy} onClick={()=>void runAi("questions")}>Generate exam questions</button>
-     </div>
-     {aiBusy&&<p className="ai-working"><span className="ai-spinner"/> AI is preparing your response…</p>}
-     {aiDraft&&<div className="ai-draft"><div className="ai-draft-head"><b>AI draft — review before using</b><button type="button" className="secondary" onClick={()=>AI_DRAFT("")}>Discard</button></div><div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]}>{aiDraft}</ReactMarkdown></div><button type="button" className="primary" onClick={()=>{EDIT({...edit,content_md:aiDraft});AI_DRAFT("");}}>Use this draft in lesson</button></div>}
-     <div className="teacher-ai-chat">
-      <div className="ai-chat-title"><MessageSquare/> <b>Ask ChatGPT anything about this lesson</b></div>
-      {aiChat.length>0&&<div className="ai-chat-messages">{aiChat.map((m,i)=><div className={"ai-chat-message "+(m.role==="user"?"from-teacher":"from-ai")} key={i}><small>{m.role==="user"?"You":"Study Hub AI"}</small><div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div></div>)}</div>}
-      <form className="ai-chat-form" onSubmit={e=>{e.preventDefault();if(aiPrompt.trim()&&!aiBusy)void runAi("chat",aiPrompt.trim());}}>
-       <textarea rows={2} value={aiPrompt} onChange={e=>AI_PROMPT(e.target.value)} placeholder="E.g. Add a real-world example and explain the difficult terms…" />
-       <button type="submit" className="primary" disabled={aiBusy||!aiPrompt.trim()}><Send/> Ask AI</button>
-      </form>
-     </div>
-     <p className="ai-disclaimer">AI can make mistakes. Check technical details and syllabus coverage before publishing.</p>
-    </section>}
-    {!edit&&<p className="muted">Your assigned subjects appear in the list above. Select a lesson to start editing.</p>}
-   </section>}
+   {!admin&&subjectRequestPanel}
    {admin&&tab==="assignments"&&<section className="admin-panel">
     <h2>Post an assignment</h2><p className="muted">Choose a section to target the assignment, or leave it for all sections. Students only see assignments for their section.</p>
     <form className="admin-form" onSubmit={publish}>

@@ -191,3 +191,12 @@
 .lesson-image-figure{margin:20px 0;max-width:100%}
 .lesson-image-figure img{border-radius:10px;object-fit:contain}
 .lesson-image-figure figcaption{font-size:.9rem;color:var(--muted,#687080);margin-top:8px}
+
+
+/* Inline editing for published notes. */
+.official-notes-toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1rem 0;padding:.85rem 1rem;border:1px solid #2d4d6c;border-radius:12px;background:rgba(33,66,101,.28)}
+.official-notes-toolbar span{color:var(--muted,#9fb2c8);font-size:.9rem}
+.official-notes-toolbar button{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
+.official-notes-editor{margin:1rem 0;padding:1rem;border:1px solid #2d4d6c;border-radius:14px;background:rgba(20,43,67,.4)}
+.official-notes-editor h2{margin:0 0 1rem}
+@media(max-width:600px){.official-notes-toolbar{align-items:flex-start;flex-direction:column}.official-notes-toolbar button{width:100%;justify-content:center}}
