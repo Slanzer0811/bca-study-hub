@@ -46,7 +46,7 @@ export default function RestoredFeatures({page,onHome,onProfileComplete}:Props){
   };
   void syncUser(true);
   const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
-   authGeneration.current++;USER(session?.user??null);AUTH_ERROR("");
+   authGeneration.current++;USER_LOADING(false);USER(session?.user??null);AUTH_ERROR("");
    if(event==="SIGNED_OUT"){PROFILE_COMPLETE(null);PROFILE_ERROR("");}
   });
   const onVisibilityChange=()=>{if(document.visibilityState==="visible")void syncUser(false)};
