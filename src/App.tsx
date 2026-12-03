@@ -10,6 +10,13 @@ type Page="home"|"semester"|"subject"|"unit"|"practicals"|"assignments"|"login"|
 
 type TopicItem={title:string;group:string;content:string;sourceLesson:Row;index:number};
 type SyllabusSubtopic={number:string;title:string;depth:number};
+type ProfileGate="checking"|"complete"|"incomplete"|"error";
+function promiseTimeout<T>(request:PromiseLike<T>,ms=12000,label="The request timed out. Please retry."):Promise<T>{
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(new Error(label)),ms);
+  Promise.resolve(request).then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)});
+ });
+}
 let mermaidSequence=0;
 function MermaidDiagram({chart}:{chart:string}){const [svg,SET_SVG]=useState("");const [failure,SET_FAILURE]=useState("");useEffect(()=>{let cancelled=false;mermaid.initialize({startOnLoad:false,theme:"dark",securityLevel:"strict"});void mermaid.render("studyhub-mermaid-"+(++mermaidSequence),chart).then(({svg})=>{if(!cancelled)SET_SVG(svg)}).catch(()=>{if(!cancelled)SET_FAILURE("This diagram could not be rendered.")});return()=>{cancelled=true}},[chart]);return failure?<pre className="diagram-fallback">{chart}</pre>:svg?<div className="lesson-diagram" role="img" aria-label="Flowchart" dangerouslySetInnerHTML={{__html:svg}}/>:<p className="diagram-loading">Rendering diagram…</p>}
 const lessonMarkdownComponents={img:({src,alt,title}:any)=>{const settings=Object.fromEntries((title||"").split(";").map((part:string)=>part.split("=")));const width=/^(40|60|80|100)%$/.test(settings.width)?settings.width:"100%";const align=["left","center","right"].includes(settings.align)?settings.align:"center";return <figure className="lesson-image-figure" style={{textAlign:align as any}}><img src={src} alt={alt||""} style={{width,maxWidth:"100%",height:"auto",display:"block",margin:align==="left"?"0 auto 0 0":align==="right"?"0 0 0 auto":"0 auto"}}/>{alt&&<figcaption>{alt}</figcaption>}</figure>},pre:({children}:any)=>{const child=React.Children.toArray(children).find(React.isValidElement) as React.ReactElement<any>|undefined;if(child?.props?.className?.includes("language-mermaid"))return <MermaidDiagram chart={String(child.props.children).replace(/\n$/,"")}/>;return <pre>{children}</pre>},code:({className,children,...props}:any)=><code className={className} {...props}>{children}</code>};
@@ -58,6 +65,10 @@ export default function App(){
  const [activeSemester,AS]=useState<Row|null>(restoredSnapshot?.activeSemester||null),[subject,A]=useState<Row|null>(restoredSnapshot?.subject||null),[activeUnit,AU]=useState<Row|null>(restoredSnapshot?.activeUnit||null),[lesson,B]=useState<Row|null>(null),[activeTopicIndex,ATI]=useState<number>(restoredSnapshot?.activeTopicIndex||0);
  const [page,PG]=useState<Page>(restoredSnapshot?.page||"home"),[tab,T]=useState(restoredSnapshot?.tab||"units"),[query,Q]=useState(""),[loading,G]=useState(true),[error,E]=useState(""),[sidebarOpen,SO]=useState(true),[mobileNav,MN]=useState(false);
  const [isSignedIn,SET_SIGNED_IN]=useState(false);
+ const [authReady,SET_AUTH_READY]=useState(false);
+ const [profileGate,SET_PROFILE_GATE]=useState<ProfileGate>("checking");
+ const [profileGateError,SET_PROFILE_GATE_ERROR]=useState("");
+ const [profileCheckAttempt,SET_PROFILE_CHECK_ATTEMPT]=useState(0);
  const [topicTab,SET_TOPIC_TAB]=useState<"official"|"personal">("official");
  const [personalNote,SET_PERSONAL_NOTE]=useState("");
  const [noteStatus,SET_NOTE_STATUS]=useState("");
@@ -75,7 +86,54 @@ export default function App(){
  const officialNotesRef=useRef<HTMLTextAreaElement|null>(null);
  const officialImageSelection=useRef({start:0,end:0});
  const [lockNotice,SET_LOCK_NOTICE]=useState("");
- useEffect(()=>{if(!supabase){SET_SIGNED_IN(false);return}let live=true;void supabase.auth.getSession().then(({data})=>{if(live)SET_SIGNED_IN(!!data.session)});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{SET_SIGNED_IN(!!session)});return()=>{live=false;subscription.unsubscribe()}},[]);
+ useEffect(()=>{
+  if(!supabase){SET_SIGNED_IN(false);SET_AUTH_READY(true);SET_PROFILE_GATE("error");SET_PROFILE_GATE_ERROR("Supabase is not configured for this website.");return}
+  let live=true;
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+   SET_SIGNED_IN(!!session);SET_AUTH_READY(true);
+   if(event==="SIGNED_IN"&&session){SET_PROFILE_GATE("checking");SET_PROFILE_GATE_ERROR("");SET_PROFILE_CHECK_ATTEMPT(v=>v+1)}
+   if(event==="SIGNED_OUT"){SET_PROFILE_GATE("incomplete");SET_PROFILE_GATE_ERROR("")}
+  });
+  const syncSession=async()=>{
+   try{
+    const {data,error}=await promiseTimeout(supabase!.auth.getSession(),12000,"Sign-in check took too long. Retry to continue.");
+    if(error)throw error;
+    if(!live)return;
+    SET_AUTH_READY(true);SET_SIGNED_IN(!!data.session);
+    if(data.session){SET_PROFILE_GATE("checking");SET_PROFILE_GATE_ERROR("");SET_PROFILE_CHECK_ATTEMPT(v=>v+1)}
+    else{SET_PROFILE_GATE("incomplete");SET_PROFILE_GATE_ERROR("")}
+   }catch(error){if(live){SET_AUTH_READY(true);SET_PROFILE_GATE("error");SET_PROFILE_GATE_ERROR(error instanceof Error?error.message:"Could not verify your sign-in. Please retry.")}}
+  };
+  const onVisibilityChange=()=>{if(document.visibilityState==="visible")void syncSession()};
+  void syncSession();
+  document.addEventListener("visibilitychange",onVisibilityChange);
+  return()=>{live=false;subscription.unsubscribe();document.removeEventListener("visibilitychange",onVisibilityChange)};
+ },[]);
+ useEffect(()=>{
+  if(!authReady)return;
+  if(!supabase||!isSignedIn){SET_PROFILE_GATE("incomplete");SET_PROFILE_GATE_ERROR("");SET_IS_ADMIN(false);SET_TEACHER_SUBJECTS([]);return}
+  let live=true;SET_PROFILE_GATE("checking");SET_PROFILE_GATE_ERROR("");
+  async function verifyProfile(){
+   try{
+    const {data:{user},error:userError}=await promiseTimeout(supabase!.auth.getUser(),12000,"Account verification timed out. Check your connection and retry.");
+    if(userError)throw userError;
+    if(!user){if(live){SET_SIGNED_IN(false);SET_PROFILE_GATE("incomplete")}return}
+    const [profileResult,adminResult]=await promiseTimeout(Promise.all([
+     supabase!.from("study_hub_profiles").select("full_name,phone,student_id,semester,section,account_type").eq("user_id",user.id).maybeSingle(),
+     supabase!.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle()
+    ]),12000,"Your account details are taking too long to load. Retry to continue.");
+    if(profileResult.error)throw profileResult.error;
+    if(adminResult.error)throw adminResult.error;
+    if(!live)return;
+    const profile=profileResult.data,admin=adminResult.data;
+    const validPhone=/^\d{10}$/.test((profile?.phone||"").trim());
+    const teacherComplete=profile?.account_type==="teacher"&&!!profile?.full_name?.trim()&&validPhone;
+    const studentComplete=!!profile?.full_name?.trim()&&validPhone&&!!profile?.student_id?.trim()&&!!profile?.semester?.trim()&&["A","B","C"].includes((profile?.section||"").toUpperCase());
+    SET_IS_ADMIN(!!admin);SET_PROFILE_GATE(!!admin||teacherComplete||studentComplete?"complete":"incomplete");
+   }catch(error){if(live){SET_PROFILE_GATE("error");SET_PROFILE_GATE_ERROR(error instanceof Error?error.message:"Could not load your account details. Please retry.")}}
+  }
+  void verifyProfile();return()=>{live=false};
+ },[authReady,isSignedIn,profileCheckAttempt]);
  useEffect(()=>{let live=true;async function loadRoles(){if(!supabase||!isSignedIn){SET_IS_ADMIN(false);SET_TEACHER_SUBJECTS([]);return}const {data:{user},error}=await supabase.auth.getUser();if(error||!user){if(live){SET_IS_ADMIN(false);SET_TEACHER_SUBJECTS([])}return}const [{data:admin},{data:teacherSubjects}]=await Promise.all([supabase.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle(),supabase.from("teacher_subjects").select("subject_id").eq("user_id",user.id)]);if(live){SET_IS_ADMIN(!!admin);SET_TEACHER_SUBJECTS((teacherSubjects||[]).map((x:any)=>x.subject_id))}}void loadRoles();return()=>{live=false}},[isSignedIn]);
  const historyKey=(s:any)=>[s?.page||"home",s?.activeSemester?.id||"",s?.subject?.id||"",s?.activeUnit?.id||"",s?.tab||"units",s?.activeTopicIndex??0].join("|");
  const skipHistoryPush=useRef(false);
@@ -181,6 +239,12 @@ export default function App(){
  async function saveOfficialLesson(e:any){e.preventDefault();if(!supabase||!activeTopic||!subject||!canEditActiveLesson)return;SET_OFFICIAL_SAVING(true);SET_OFFICIAL_EDIT_STATUS("Saving…");const updatedAt=new Date().toISOString();const summary=officialDraft.summary.trim()||null;const {error}=await supabase.from("lessons").update({title:officialDraft.title.trim(),summary,content_md:officialDraft.content_md,updated_at:updatedAt}).eq("id",activeTopic.sourceLesson.id).eq("subject_id",subject.id);if(error){SET_OFFICIAL_EDIT_STATUS("Save failed: "+error.message);SET_OFFICIAL_SAVING(false);return;}L(rows=>rows.map(row=>row.id===activeTopic.sourceLesson.id?{...row,title:officialDraft.title.trim(),summary,content_md:officialDraft.content_md,updated_at:updatedAt}:row));SET_OFFICIAL_EDIT_STATUS("Notes saved.");SET_EDITING_OFFICIAL(false);SET_OFFICIAL_SAVING(false);}
  async function setContentLock(table:"semesters"|"subjects"|"units",id:string,isLocked:boolean){if(!supabase||!isAdmin)return;SET_LOCK_NOTICE("Saving…");const {error}=await supabase.from(table).update({is_locked:!isLocked}).eq("id",id);if(error){SET_LOCK_NOTICE("Could not update lock: "+error.message);return;}const update=(row:Row)=>row.id===id?{...row,is_locked:!isLocked}:row;if(table==="semesters"){S(rows=>rows.map(update));AS(current=>current?.id===id?update(current):current)}if(table==="subjects"){J(rows=>rows.map(update));A(current=>current?.id===id?update(current):current)}if(table==="units")U(rows=>rows.map(update));SET_LOCK_NOTICE(isLocked?"Content unlocked for students.":"Content locked for students.");}
  async function uploadOfficialImage(file:File){if(!supabase||!activeTopic||!subject||!canEditActiveLesson)return;if(!file.type.startsWith("image/")){SET_OFFICIAL_EDIT_STATUS("Choose an image file.");return;}if(file.size>8*1024*1024){SET_OFFICIAL_EDIT_STATUS("Image must be 8 MB or smaller.");return;}const textarea=officialNotesRef.current;if(textarea)officialImageSelection.current={start:textarea.selectionStart,end:textarea.selectionEnd};const {start,end}=officialImageSelection.current;SET_OFFICIAL_IMAGE_BUSY(true);SET_OFFICIAL_EDIT_STATUS("");try{const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,"-");const path=subject.id+"/"+activeTopic.sourceLesson.id+"/"+Date.now()+"-"+safeName;const {error}=await supabase.storage.from("lesson-media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(error)throw error;const {data}=supabase.storage.from("lesson-media").getPublicUrl(path);const alt=(officialImageCaption.trim()||file.name.replace(/\.[^.]+$/,"")).replace(/[\[\]\n]/g," ").trim()||"Study material image";const markdown="![ "+alt+" ]("+data.publicUrl+" \"width=80%;align=center\")";const current=officialDraft.content_md;const left=current.slice(0,start),right=current.slice(end);const leading=left&&!left.endsWith("\n")?"\n\n":"";const trailing=right&&!right.startsWith("\n")?"\n\n":"";const next=left+leading+markdown+trailing+right;const cursor=(left+leading+markdown).length;officialImageSelection.current={start:cursor,end:cursor};SET_OFFICIAL_DRAFT(old=>({...old,content_md:next}));SET_OFFICIAL_IMAGE_CAPTION("");SET_OFFICIAL_EDIT_STATUS("Image inserted at the cursor. Save notes to publish it.");requestAnimationFrame(()=>{officialNotesRef.current?.focus();officialNotesRef.current?.setSelectionRange(cursor,cursor)});}catch(error){SET_OFFICIAL_EDIT_STATUS(error instanceof Error?error.message:"Image upload failed.");}finally{SET_OFFICIAL_IMAGE_BUSY(false);}}
+  if(profileGate!=="complete"){
+   const retryAccountCheck=()=>{SET_PROFILE_GATE("checking");SET_PROFILE_GATE_ERROR("");SET_PROFILE_CHECK_ATTEMPT(v=>v+1)};
+   const signOutAndRetry=async()=>{await supabase?.auth.signOut();SET_SIGNED_IN(false);SET_PROFILE_GATE("incomplete");SET_PROFILE_GATE_ERROR("")};
+   return <div className="shell"><header><button className="brand" onClick={()=>PG("login")}><span className="logo"><GraduationCap/></span><span><b>BCA Study Hub</b><small>Learn · Practise · Excel</small></span></button></header>{profileGate==="checking"?<main className="inner narrow"><section className="auth-card" role="status"><p>Checking your account details…</p><p className="muted">This usually takes a few seconds.</p></section></main>:profileGate==="error"?<main className="inner narrow"><section className="auth-card"><h1>We couldn’t verify your account</h1><p className="form-error" role="alert">{profileGateError}</p><div className="admin-actions"><button className="primary" type="button" onClick={retryAccountCheck}>Retry</button><button className="secondary" type="button" onClick={()=>void signOutAndRetry()}>Sign out</button></div></section></main>:<RestoredFeatures page="login" onHome={()=>PG("login")} onProfileComplete={()=>{SET_PROFILE_GATE("complete");PG("home")}}/>}<footer id="about"><b><GraduationCap/> BCA Study Hub</b><p>A student-made learning resource. Always refer to your official university syllabus and faculty instructions.</p><small>Not affiliated with the university.</small></footer></div>;
+  }
+
   return <div className="shell"><header><button className="brand" onClick={()=>{PG("home");AS(null);A(null);B(null)}}><span className="logo"><GraduationCap/></span><span><b>BCA Study Hub</b><small>Learn · Practise · Excel</small></span></button><nav><button onClick={()=>{PG("home");AS(null);A(null)}}><Home size={16}/> Home</button><button onClick={openPracticals}><FlaskConical size={16}/> Practicals</button><button onClick={()=>PG("assignments")}>Assignments</button><button onClick={()=>PG("contact")}>Contact</button>{isSignedIn?<button onClick={()=>PG("login")}>Account</button>:<button onClick={()=>PG("login")}>Sign in</button>}<button onClick={()=>PG("admin")}>Admin</button><a href="#about">About</a></nav><button className="mobile-menu-btn" onClick={()=>MN(!mobileNav)}>{mobileNav?<X/>:<Menu/>}</button></header>
  {mobileNav&&<div className="mobile-nav"><button onClick={()=>{PG("home");AS(null);A(null);MN(false)}}>Home</button><button onClick={()=>{openPracticals();MN(false)}}>Practical library</button><button onClick={()=>{PG("assignments");MN(false)}}>Assignments</button><button onClick={()=>{PG("contact");MN(false)}}>Contact</button>{isSignedIn?<button onClick={()=>{PG("login");MN(false)}}>Account</button>:<button onClick={()=>{PG("login");MN(false)}}>Sign in</button>}<button onClick={()=>{PG("admin");MN(false)}}>Admin / Teacher</button></div>}
  {page==="home"&&!subject?<main><section className="hero"><span className="eyebrow">YOUR BCA LEARNING SPACE</span><h1>Study smarter.<br/><em>Build your future.</em></h1><p>Organised notes, syllabus topics and practical preparation for your BCA journey — all in one place.</p><div className="stats"><span><BookOpen/> {subjects.length} subjects</span><span><Layers/> {semesters.length} semesters</span></div></section><section className="home-actions"><button className="action-card semester-action" onClick={()=>document.getElementById("semester-choices")?.scrollIntoView({behavior:"smooth"})}><span className="action-icon"><GraduationCap/></span><span className="eyebrow">THEORY & COURSEWORK</span><h2>Explore semesters</h2><p>Open a semester to find its subjects, units and study notes.</p><b>Browse semesters <ChevronRight/></b></button><button className="action-card practical-action" onClick={openPracticals}><span className="action-icon"><FlaskConical/></span><span className="eyebrow">HANDS-ON LEARNING</span><h2>Practical library</h2><p>Go directly to lab subjects, practical instructions, code and outputs.</p><b>Explore practicals <ChevronRight/></b></button></section><section className="content" id="semester-choices"><div className="section-head"><div><span className="eyebrow">COURSE STRUCTURE</span><h2>Choose your semester</h2><p>Each semester has its own dedicated page.</p></div></div>{loading?<p className="loading">Loading your study hub…</p>:error?<p className="error">{error} <button onClick={()=>void home()}>Retry</button></p>:<div className="semester-grid">{isAdmin&&lockNotice&&<p className="admin-notice lock-notice" role="status">{lockNotice}</p>}{semesters.map(sem=><div className="semester-card-row" key={sem.id}><button className="semester-card" onClick={()=>openSemester(sem)}><span>SEMESTER {String(sem.semester_number).padStart(2,"0")}{sem.is_locked?" · LOCKED FOR STUDENTS":""}</span><h3>{sem.title}</h3><p>{subjects.filter(s=>s.semester_id===sem.id).length} subjects and learning resources</p><b>{sem.is_locked?"Locked content":"Open semester"} <ChevronRight/></b></button>{isAdmin&&<button className="content-lock-toggle" type="button" onClick={()=>void setContentLock("semesters",sem.id,!!sem.is_locked)}><>{sem.is_locked?<LockOpen size={15}/>:<Lock size={15}/>} {sem.is_locked?"Unlock semester":"Lock semester"}</></button>}</div>)}</div>}</section></main>:null}
