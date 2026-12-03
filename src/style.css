@@ -190,3 +190,6 @@
 .question-mark-group .question-card{background:#0e1b2c}
 .unit-question-empty{margin:18px 0 0;padding:16px;border:1px dashed #38536f;border-radius:10px;color:#9db1c8;font-size:12px}
 @media(max-width:620px){.unit-question-bank{padding:15px}.unit-question-bank-heading{flex-direction:column}.unit-question-bank-heading h2{font-size:19px}}
+
+/* Keep the unit question bank across both columns of the unit layout */
+.unit-question-bank{grid-column:1 / -1}
