@@ -193,3 +193,18 @@
 
 /* Keep the unit question bank across both columns of the unit layout */
 .unit-question-bank{grid-column:1 / -1}
+
+/* Inline teacher and admin notes editor */
+.lesson-inline-edit{margin:12px 0 18px;padding:14px;border:1px solid #345573;border-radius:11px;background:#0c1a2b}
+.lesson-inline-edit-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lesson-inline-edit-head p{margin:0;color:#91a8c1;font-size:11px}
+.lesson-inline-edit form{display:grid;gap:13px;margin-top:14px}
+.lesson-inline-edit label{display:grid;gap:7px;color:#afc2d8;font-size:12px}
+.lesson-inline-edit input:not([type=checkbox]),.lesson-inline-edit textarea{width:100%;padding:11px 12px;border:1px solid #30445f;border-radius:8px;background:#091626;color:#eaf3ff;font:13px/1.6 "DM Sans",sans-serif}
+.lesson-inline-edit textarea{resize:vertical}
+.lesson-inline-edit .inline-publish{display:flex;align-items:center;gap:8px}
+.lesson-inline-edit .inline-publish input{width:auto}
+.lesson-inline-edit .inline-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lesson-inline-edit .inline-status{margin:0;color:#9ed6b2;font-size:11px}
+.lesson-inline-edit .inline-status.error{color:#ffc5d1}
+@media(max-width:620px){.lesson-inline-edit{padding:12px}.lesson-inline-edit-head{align-items:flex-start;flex-direction:column}}
