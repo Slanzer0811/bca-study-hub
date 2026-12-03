@@ -200,3 +200,5 @@
 .official-notes-editor{margin:1rem 0;padding:1rem;border:1px solid #2d4d6c;border-radius:14px;background:rgba(20,43,67,.4)}
 .official-notes-editor h2{margin:0 0 1rem}
 @media(max-width:600px){.official-notes-toolbar{align-items:flex-start;flex-direction:column}.official-notes-toolbar button{width:100%;justify-content:center}}
+
+.lesson-diagram{max-width:100%;overflow-x:auto;margin:1.25rem 0;padding:1rem;border:1px solid #2c4560;border-radius:12px;background:#0d1a2b}.lesson-diagram svg{display:block;max-width:100%;height:auto;margin:0 auto}.lesson-diagram .node rect,.lesson-diagram .node polygon,.lesson-diagram .node circle{stroke:#68b8ea!important}.lesson-diagram .label,.lesson-diagram .nodeLabel{color:#eaf3ff!important}.diagram-loading{color:#9ab2cc;font-size:.9rem}.diagram-fallback{white-space:pre-wrap;overflow-x:auto;padding:1rem;border-radius:10px;background:#0d1a2b;color:#dbeafe}.image-upload-control input{display:block;margin-top:.5rem}.lesson-image-editor{color:var(--text,#eaf3ff)}
