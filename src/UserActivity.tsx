@@ -1,0 +1,21 @@
+import React,{useEffect,useMemo,useState} from "react";
+import {supabase} from "./lib";
+import {Activity,CalendarClock,ChevronDown,ChevronRight,RefreshCw,Search,UserRound} from "lucide-react";
+type Profile={user_id:string;full_name:string|null;email:string|null;student_id:string|null;section:string|null;semester:string|null;account_type:string|null;created_at:string};
+type Log={id:string;user_id:string;page_key:string;page_title:string;subject_id:string|null;unit_id:string|null;lesson_id:string|null;created_at:string};
+const dateTime=(value?:string|null)=>value?new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(value)):"Never";
+export default function UserActivity(){
+ const [profiles,PROFILES]=useState<Profile[]>([]),[logs,LOGS]=useState<Log[]>([]),[selected,SELECTED]=useState<string|null>(null),[search,SEARCH]=useState(""),[loading,LOADING]=useState(true),[error,ERROR]=useState(""),[refresh,REFRESH]=useState(0);
+ useEffect(()=>{let live=true;async function load(){if(!supabase)return;LOADING(true);ERROR("");try{const [p,l]=await Promise.all([supabase.from("study_hub_profiles").select("user_id,full_name,email,student_id,section,semester,account_type,created_at").order("full_name"),supabase.from("user_activity_logs").select("id,user_id,page_key,page_title,subject_id,unit_id,lesson_id,created_at").order("created_at",{ascending:false}).limit(3000)]);if(p.error)throw p.error;if(l.error)throw l.error;if(live){PROFILES(p.data||[]);LOGS(l.data||[])}}catch(e){if(live)ERROR(e instanceof Error?e.message:"Could not load activity records.")}finally{if(live)LOADING(false)}}void load();return()=>{live=false}},[refresh]);
+ const lastByUser=useMemo(()=>{const m=new Map<string,string>();for(const log of logs)if(!m.has(log.user_id))m.set(log.user_id,log.created_at);return m},[logs]);
+ const visible=useMemo(()=>profiles.filter(p=>[p.full_name,p.email,p.student_id,p.section].some(v=>(v||"").toLowerCase().includes(search.toLowerCase()))),[profiles,search]);
+ const selectedProfile=profiles.find(p=>p.user_id===selected);
+ const selectedLogs=selected?logs.filter(l=>l.user_id===selected):[];
+ return <section className="admin-panel user-activity-panel">
+  <div className="activity-panel-head"><div><span className="eyebrow">USER ENGAGEMENT</span><h2>Website activity</h2><p className="muted">Last-used time and recent pages visited. Only page navigation is recorded—not searches, notes typed or passwords.</p></div><button className="secondary" type="button" onClick={()=>REFRESH(v=>v+1)} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
+  <label className="activity-search"><Search size={16}/><input value={search} onChange={e=>SEARCH(e.target.value)} placeholder="Search name, email, student ID or section"/></label>
+  {error&&<p className="form-error" role="alert">{error}</p>}
+  {loading?<p className="muted">Loading activity…</p>:<div className="activity-table-wrap"><table className="activity-table"><thead><tr><th>User</th><th>Account</th><th>Last used</th><th></th></tr></thead><tbody>{visible.map(p=><tr key={p.user_id}><td><b>{p.full_name||"Unnamed user"}</b><small>{p.email||p.student_id||"No email"}</small></td><td>{p.account_type||"student"}{p.section?" · "+p.section:""}</td><td>{dateTime(lastByUser.get(p.user_id))}</td><td><button className="secondary activity-view-btn" type="button" onClick={()=>SELECTED(selected===p.user_id?null:p.user_id)}>{selected===p.user_id?"Hide logs":"View logs"} <ChevronDown size={14}/></button></td></tr>)}</tbody></table>{visible.length===0&&<p className="muted">No matching users.</p>}</div>}
+  {selectedProfile&&<div className="activity-log-detail"><div className="activity-log-title"><div><span className="eyebrow">ACTIVITY HISTORY</span><h3>{selectedProfile.full_name||"User"} · {selectedProfile.student_id||selectedProfile.email||"Account"}</h3><p className="muted">Showing the most recent {selectedLogs.length} recorded page visits (up to 3,000 records are loaded).</p></div><UserRound/></div>{selectedLogs.length?<ol className="activity-log-list">{selectedLogs.map(log=><li key={log.id}><div><b>{log.page_title}</b><small>{log.page_key}</small></div><time>{dateTime(log.created_at)}</time></li>)}</ol>:<p className="muted">No activity has been recorded for this user yet.</p>}</div>}
+ </section>;
+}
