@@ -580,3 +580,47 @@
 .quick-revision-render th{background:#1c3854;color:#eff7ff}
 .quick-revision-render td{background:#13263b;color:#d2dfed}
 @media(max-width:620px){.revision-edit-toolbar{align-items:flex-start;flex-direction:column}.revision-edit-toolbar button{width:100%}.question-editor-form{padding:12px}}
+
+
+/* Mobile floating unit navigation */
+@media(max-width:620px){
+ .unit-page-layout{display:block}
+ .unit-topic-sidebar{position:fixed!important;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));top:auto!important;z-index:80;width:auto!important;min-width:0!important;max-height:min(72dvh,620px)!important;margin:0!important;padding:12px!important;border:1px solid #426080!important;border-radius:16px!important;background:#101f34!important;box-shadow:0 14px 44px #0009!important;overflow:auto}
+ .unit-topic-sidebar.collapsed{width:auto!important;min-width:0!important;max-height:74px!important;overflow:hidden}
+ .unit-topic-sidebar.collapsed .sidebar-head{justify-content:space-between!important;padding:3px 4px 5px!important;border:0!important}
+ .unit-topic-sidebar.collapsed .sidebar-head>div{display:grid!important;gap:4px!important}
+ .unit-topic-sidebar.collapsed .sidebar-head>div b{display:block!important;font-size:12px!important;letter-spacing:1.7px!important;color:#78bdf0!important}
+ .unit-topic-sidebar.collapsed .sidebar-head>div span{display:block!important;font-size:10px!important;color:#8fa7c1!important}
+ .unit-topic-sidebar .sidebar-head button{width:42px!important;height:42px!important;border:1px solid #355573!important;border-radius:10px!important;background:#18314b!important}
+ .unit-topic-sidebar .sidebar-head button svg{width:21px!important;height:21px!important}
+ .unit-topic-sidebar:not(.collapsed){padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+ .unit-topic-sidebar:not(.collapsed) .sidebar-head{position:sticky;top:-12px;z-index:2;background:#101f34;padding:4px 2px 12px!important}
+ .unit-topic-sidebar:not(.collapsed) .unit-topic-list>button{font-size:13px;padding:12px 10px}
+ .unit-topic-sidebar:not(.collapsed) .sidebar-sample-link{margin-top:10px}
+ .topic-content,.sample-question-content{padding-bottom:110px}
+}
+.activity-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.activity-panel-head h2{margin:7px 0;font:700 22px Manrope,sans-serif;color:#e5f0fc}
+.activity-panel-head p{max-width:650px;line-height:1.65}
+.activity-panel-head button,.activity-view-btn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.activity-search{display:flex;align-items:center;gap:9px;max-width:480px;margin:16px 0;padding:10px 12px;border:1px solid #304965;border-radius:9px;background:#0d1a2b;color:#8eabc9}
+.activity-search input{width:100%;border:0;outline:0;background:transparent;color:#e3effb;font:13px 'DM Sans',sans-serif}
+.activity-table-wrap{overflow-x:auto}
+.activity-table{width:100%;border-collapse:collapse;font-size:12px}
+.activity-table th,.activity-table td{padding:13px 12px;border-bottom:1px solid #293e58;text-align:left;vertical-align:middle}
+.activity-table th{color:#8fbde4;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.activity-table td b,.activity-table td small{display:block}
+.activity-table td b{color:#e0ebf8;font-size:12px}
+.activity-table td small{margin-top:4px;color:#8fa5be;font-size:10px}
+.activity-view-btn{padding:7px 10px!important;font-size:11px!important}
+.activity-log-detail{margin-top:24px;padding:18px;border:1px solid #304965;border-radius:12px;background:#0e1c2e}
+.activity-log-title{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.activity-log-title h3{margin:6px 0;color:#e5f0fc;font:700 17px Manrope,sans-serif}
+.activity-log-title>svg{color:#83bce9;width:25px;height:25px}
+.activity-log-list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:0}
+.activity-log-list li{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #263d56}
+.activity-log-list li:last-child{border:0}
+.activity-log-list li b,.activity-log-list li small{display:block}
+.activity-log-list li b{color:#dce9f7;font-size:12px}
+.activity-log-list li small,.activity-log-list time{margin-top:4px;color:#8fa5be;font-size:10px}
+@media(max-width:620px){.activity-panel-head{flex-direction:column}.activity-panel-head button{width:100%;justify-content:center}.activity-log-list li{flex-direction:column;gap:2px}.activity-table th,.activity-table td{padding:10px 8px}}
