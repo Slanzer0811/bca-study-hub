@@ -558,3 +558,25 @@
   .topic-content .markdown th,
   .topic-content .markdown td { padding: 10px 12px; }
 }
+
+
+/* Revision and question-bank editing controls. */
+.revision-edit-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0;padding:12px 14px;border:1px solid #2d4965;border-radius:10px;background:#102239;color:#9fb8d2;font-size:12px}
+.revision-edit-toolbar button,.question-edit-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.question-edit-button{margin-left:auto;padding:6px 9px!important;font-size:10px!important}
+.question-editor-form{display:grid;gap:13px;margin-top:16px;padding:16px;border:1px solid #34516e;border-radius:11px;background:#0d1b2c}
+.question-editor-form label{display:grid;gap:7px;color:#dceafa;font-size:12px;font-weight:700}
+.question-editor-form label small{color:#8fa8c4;font-weight:400}
+.question-editor-form textarea,.question-editor-form select{width:100%;padding:11px 12px;border:1px solid #38536f;border-radius:8px;background:#081523;color:#e5effa;font:13px/1.65 'DM Sans',sans-serif}
+.question-editor-form textarea{resize:vertical}
+.question-editor-form .markdown-editor{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.7}
+.quick-revision-render{max-width:900px;margin:22px auto 0;padding:8px 4px;color:#d5e0ed;font-size:15px;line-height:1.9}
+.quick-revision-render h1,.quick-revision-render h2,.quick-revision-render h3{color:#f2f7ff;line-height:1.4;margin:30px 0 13px}
+.quick-revision-render h2{padding-bottom:9px;border-bottom:1px solid #344a63}
+.quick-revision-render ul,.quick-revision-render ol{padding-left:26px;margin:12px 0 22px}
+.quick-revision-render li{padding:4px 0}
+.quick-revision-render table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:18px 0 25px}
+.quick-revision-render th,.quick-revision-render td{min-width:130px;padding:10px 13px;border:1px solid #344c66;vertical-align:top}
+.quick-revision-render th{background:#1c3854;color:#eff7ff}
+.quick-revision-render td{background:#13263b;color:#d2dfed}
+@media(max-width:620px){.revision-edit-toolbar{align-items:flex-start;flex-direction:column}.revision-edit-toolbar button{width:100%}.question-editor-form{padding:12px}}
