@@ -376,3 +376,26 @@
 .subject-page .practical-workspace{grid-template-columns:minmax(250px,290px) minmax(0,1fr)}
 .practical-workspace .practical-welcome{min-height:300px}
 .practical-workspace .practical-nav-list button.practical-nav-item{min-height:60px}
+
+
+/* Inline practical editor, matching the official theory-notes editor. */
+.practical-header-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;flex:0 0 auto}
+.practical-edit-button{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;margin:0!important;padding:9px 13px!important;border:1px solid #477da4!important;border-radius:9px!important;background:#1a3d5b!important;color:#d8edff!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important}
+.practical-edit-button:hover{border-color:#8acfff!important;background:#24577d!important}
+.practical-editor-panel{padding:clamp(18px,3vw,28px);border:1px solid #47749a;border-radius:16px;background:linear-gradient(145deg,#142b43,#0c1a2a);box-shadow:0 15px 35px #02091455}
+.practical-editor-heading{padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid #2e4964}
+.practical-editor-heading .eyebrow{color:#82c9f5;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.practical-editor-heading h2{margin:7px 0;color:#eff7ff;font:800 21px Manrope,sans-serif}
+.practical-editor-heading p{margin:0;color:#91a8c1;font-size:11px;line-height:1.6}
+.practical-editor-form{display:grid;gap:15px}
+.practical-editor-form>label{display:grid;gap:7px;color:#c8d9e9;font-size:12px;font-weight:700}
+.practical-editor-form>label small{color:#829bb6;font-size:10px;font-weight:500}
+.practical-editor-form input,.practical-editor-form textarea{width:100%;min-width:0;padding:11px 13px;border:1px solid #35516c;border-radius:9px;background:#091726;color:#e6f1fc;font:13px/1.65 'DM Sans',sans-serif;outline:none;resize:vertical}
+.practical-editor-form input:focus,.practical-editor-form textarea:focus{border-color:#70b9e8;box-shadow:0 0 0 3px #4b9bd322}
+.practical-editor-form .practical-editor-mono{font:12px/1.7 'SFMono-Regular',Consolas,'Liberation Mono',monospace;tab-size:4}
+.practical-editor-actions{display:flex;flex-wrap:wrap;gap:9px;padding-top:6px}
+.practical-editor-actions button{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;margin:0!important;padding:10px 15px!important;border-radius:9px!important;font-size:11px!important;font-weight:800!important}
+.practical-editor-actions .primary{border:1px solid #3d83b4!important;background:#28618d!important;color:#fff!important}
+.practical-editor-actions .secondary{border:1px solid #355675!important;background:#172e47!important;color:#bcdaf3!important}
+.practical-editor-form .admin-notice{margin:0}
+@media(max-width:720px){.practical-header-actions{justify-content:flex-start}.practical-editor-actions{flex-direction:column}.practical-editor-actions button{width:100%}}
