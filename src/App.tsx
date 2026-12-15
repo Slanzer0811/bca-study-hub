@@ -23,16 +23,16 @@ const lessonMarkdownComponents={img:({src,alt,title}:any)=>{const settings=Objec
 function extractSyllabusSubtopics(content:string):SyllabusSubtopic[]{
  const found:SyllabusSubtopic[]=[];
  const seen=new Set<string>();
- for(const line of content.split(/\\r?\\n/)){
-  const numbered=line.match(/^\\s*(?:#{1,6}\\s+|[-*]\\s+)?((?:\\d+\\.){2,}\\d+)\\.?\\s+(.+?)\\s*$/);
+ for(const line of content.split(/\r?\n/)){
+  const numbered=line.match(/^\s*(?:#{1,6}\s+|[-*]\s+)?((?:\d+\.){2,}\d+)\.?\s+(.+?)\s*$/);
   if(numbered){
-   const number=numbered[1],title=numbered[2].replace(/\\s+#*$/,"").trim();
+   const number=numbered[1],title=numbered[2].replace(/\s+#*$/,"").trim();
    if(title&&!seen.has(number)){seen.add(number);found.push({number,title,depth:Math.max(0,number.split(".").length-3)});}
    continue;
   }
-  const heading=line.match(/^\\s*(#{2,6})\\s+(.+?)\\s*$/);
+  const heading=line.match(/^\s*(#{2,6})\s+(.+?)\s*$/);
   if(heading){
-   const title=heading[2].replace(/^((?:\\d+\\.)+\\d+)\\s*/,"").trim();
+   const title=heading[2].replace(/^((?:\d+\.)+\d+)\s*/,"").trim();
    const key="heading:"+title.toLowerCase();
    if(title&&!seen.has(key)){seen.add(key);found.push({number:"",title,depth:Math.max(0,heading[1].length-2)});}
   }
@@ -40,7 +40,7 @@ function extractSyllabusSubtopics(content:string):SyllabusSubtopic[]{
  return found;
 }
 function scrollToSyllabusSubtopic(title:string){
- const normalize=(value:string)=>value.replace(/^\\s*(?:\\d+\\.)+\\d+\\s*/,"").replace(/\\s+/g," ").trim().toLowerCase();
+ const normalize=(value:string)=>value.replace(/^\s*(?:\d+\.)+\d+\s*/,"").replace(/\s+/g," ").trim().toLowerCase();
  const target=Array.from(document.querySelectorAll(".topic-content .markdown h1,.topic-content .markdown h2,.topic-content .markdown h3,.topic-content .markdown h4,.topic-content .markdown li"))
   .find(node=>normalize(node.textContent||"")===normalize(title));
  target?.scrollIntoView({behavior:"smooth",block:"start"});
