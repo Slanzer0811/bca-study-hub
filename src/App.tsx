@@ -24,7 +24,7 @@ function extractSyllabusSubtopics(content:string):SyllabusSubtopic[]{
  const found:SyllabusSubtopic[]=[];
  const seen=new Set<string>();
  for(const line of content.split(/\r?\n/)){
-  const numbered=line.match(/^\s*(?:#{1,6}\s+|[-*]\s+)?((?:\d+\.){2,}\d+)\.?\s+(.+?)\s*$/);
+  const numbered=line.match(/^\s*(?:#{1,6}\s+|[-*]\s+)?((?:\d+\.)+\d+)\.?\s+(.+?)\s*$/);
   if(numbered){
    const number=numbered[1],title=numbered[2].replace(/\s+#*$/,"").trim();
    if(title&&!seen.has(number)){seen.add(number);found.push({number,title,depth:Math.max(0,number.split(".").length-3)});}
