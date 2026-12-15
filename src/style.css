@@ -266,6 +266,32 @@
 }
 
 
+
+
+/* Home page: focused Semester 4 theory/practical entry points. */
+.home-semester-content{padding-top:26px}
+.home-resource-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0}
+.home-resource-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:190px;padding:24px;text-align:left;background:linear-gradient(145deg,#14263c,#101d30);border:1px solid #2b4562;border-radius:18px;color:#edf5ff;cursor:pointer;transition:border-color .18s,transform .18s,background .18s}
+.home-resource-card:hover,.home-resource-card.active{border-color:#65b8f4;background:linear-gradient(145deg,#183653,#12263d);transform:translateY(-2px)}
+.home-resource-card .eyebrow{color:#70bdf4;font-size:11px;letter-spacing:.14em}
+.home-resource-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#1d3b58;color:#8bcaff}
+.home-resource-icon svg{width:21px;height:21px}
+.home-resource-card h2{margin:2px 0 0;font:800 24px Manrope,sans-serif}
+.home-resource-card p{margin:0;color:#9fb1c8}
+.home-resource-card b{display:flex;align-items:center;gap:7px;margin-top:auto;color:#8bcaff;font-size:13px}
+.home-subject-panel{margin:0 0 26px;padding:22px;border:1px solid #2a4059;border-radius:16px;background:#0d1929}
+.home-subject-panel .section-head{margin-top:0}
+.home-subject-panel .section-head h3{margin:0;color:#eaf3ff;font:750 19px Manrope,sans-serif}
+.home-semester3{margin-top:30px;border:1px solid #263a52;border-radius:14px;background:#0c1726;overflow:hidden}
+.semester3-toggle{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;padding:17px 20px;text-align:left;background:transparent;color:#e6effc;border:0;cursor:pointer}
+.semester3-toggle>span{display:flex;flex-direction:column;gap:4px}
+.semester3-toggle small{color:#7892ae;font-size:10px;letter-spacing:.13em}
+.semester3-toggle strong{font:750 18px Manrope,sans-serif}
+.semester3-toggle em{color:#91a5bd;font-size:12px;font-style:normal}
+.semester3-toggle>b{display:flex;align-items:center;gap:7px;color:#8bcaff;font-size:12px;white-space:nowrap}
+.semester3-subject-grid{padding:0 18px 18px}
+@media(max-width:640px){.home-resource-grid{grid-template-columns:1fr;gap:12px}.home-resource-card{min-height:160px;padding:20px}.home-subject-panel{padding:14px}.semester3-toggle{padding:15px}}
+
 /* Subject pages now show only the resource type relevant to the subject. */
 .subject-resource-heading{display:flex;align-items:center;gap:12px;margin:8px 0 22px;padding:0 0 14px;border-bottom:1px solid #2b3c54}
 .subject-resource-heading .eyebrow{margin:0}
