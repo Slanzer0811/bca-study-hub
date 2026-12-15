@@ -399,3 +399,11 @@
 .practical-editor-actions .secondary{border:1px solid #355675!important;background:#172e47!important;color:#bcdaf3!important}
 .practical-editor-form .admin-notice{margin:0}
 @media(max-width:720px){.practical-header-actions{justify-content:flex-start}.practical-editor-actions{flex-direction:column}.practical-editor-actions button{width:100%}}
+
+
+/* Clear academic-integrity warning for the PHP mini-project sample. */
+.practical-sample-warning{display:grid;grid-template-columns:38px minmax(0,1fr);gap:13px;align-items:start;padding:18px 20px;border:1px solid #a86b35;border-left:4px solid #e6a04e;border-radius:13px;background:linear-gradient(120deg,#392817aa,#211b18);box-shadow:0 10px 25px #02091435}
+.practical-sample-warning .warning-symbol{display:grid;place-items:center;width:32px;height:32px;border:1px solid #bd8246;border-radius:50%;background:#56381f;color:#ffd39a;font:900 17px Manrope,sans-serif}
+.practical-sample-warning strong{display:block;margin:1px 0 6px;color:#ffd39a;font:800 13px/1.4 Manrope,sans-serif}
+.practical-sample-warning p{margin:0;color:#e5c9a7;font-size:12px;line-height:1.75}
+@media(max-width:520px){.practical-sample-warning{grid-template-columns:30px minmax(0,1fr);gap:10px;padding:14px}.practical-sample-warning .warning-symbol{width:28px;height:28px}}
