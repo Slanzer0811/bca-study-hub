@@ -21,30 +21,29 @@ let mermaidSequence=0;
 function MermaidDiagram({chart}:{chart:string}){const [svg,SET_SVG]=useState("");const [failure,SET_FAILURE]=useState("");useEffect(()=>{let cancelled=false;mermaid.initialize({startOnLoad:false,theme:"dark",securityLevel:"strict"});void mermaid.render("studyhub-mermaid-"+(++mermaidSequence),chart).then(({svg})=>{if(!cancelled)SET_SVG(svg)}).catch(()=>{if(!cancelled)SET_FAILURE("This diagram could not be rendered.")});return()=>{cancelled=true}},[chart]);return failure?<pre className="diagram-fallback">{chart}</pre>:svg?<div className="lesson-diagram" role="img" aria-label="Flowchart" dangerouslySetInnerHTML={{__html:svg}}/>:<p className="diagram-loading">Rendering diagram…</p>}
 const lessonMarkdownComponents={img:({src,alt,title}:any)=>{const settings=Object.fromEntries((title||"").split(";").map((part:string)=>part.split("=")));const width=/^(40|60|80|100)%$/.test(settings.width)?settings.width:"100%";const align=["left","center","right"].includes(settings.align)?settings.align:"center";return <figure className="lesson-image-figure" style={{textAlign:align as any}}><img src={src} alt={alt||""} style={{width,maxWidth:"100%",height:"auto",display:"block",margin:align==="left"?"0 auto 0 0":align==="right"?"0 0 0 auto":"0 auto"}}/>{alt&&<figcaption>{alt}</figcaption>}</figure>},pre:({children}:any)=>{const child=React.Children.toArray(children).find(React.isValidElement) as React.ReactElement<any>|undefined;if(child?.props?.className?.includes("language-mermaid"))return <MermaidDiagram chart={String(child.props.children).replace(/\n$/,"")}/>;return <pre>{children}</pre>},code:({className,children,...props}:any)=><code className={className} {...props}>{children}</code>};
 function extractSyllabusSubtopics(content:string):SyllabusSubtopic[]{
+ // The navigation must contain only explicitly numbered syllabus subtopics.
+ // Unnumbered Markdown headings and ordinary numbered lists are part of the
+ // lesson content, not navigation entries.
  const roots:SyllabusSubtopic[]=[];
  const byNumber=new Map<string,SyllabusSubtopic>();
  const seen=new Set<string>();
  for(const line of content.split(/\r?\n/)){
-  const numbered=line.match(/^\s*(?:#{1,6}\s+|[-*]\s+)?((?:\d+\.)+\d+)\.?\s+(.+?)\s*$/);
-  const markdownHeading=line.match(/^\s*(#{2,6})\s+(.+?)\s*$/);
-  let number="",title="";
-  if(numbered){number=numbered[1];title=numbered[2].replace(/\s+#*$/,"").trim();}
-  else if(markdownHeading){title=markdownHeading[2].replace(/^((?:\d+\.)+\d+)\s*/,"").trim();}
+  const numbered=line.match(/^\s*(?:#{1,6}\s+)?((?:\d+\.)+\d+)\.?\s+(.+?)\s*$/);
+  if(!numbered)continue;
+  const number=numbered[1];
+  const title=numbered[2].replace(/\s+#*$/,"").trim();
   if(!title)continue;
-  const key=number||"heading:"+title.toLowerCase();
-  if(seen.has(key))continue;
-  seen.add(key);
+  if(seen.has(number))continue;
+  seen.add(number);
   const node:SyllabusSubtopic={number,title,children:[]};
-  if(number){
-   const parts=number.split(".");
-   let parent:SyllabusSubtopic|undefined;
-   for(let n=parts.length-1;n>1;n--){
-    parent=byNumber.get(parts.slice(0,n).join("."));
-    if(parent)break;
-   }
-   if(parent)parent.children.push(node);else roots.push(node);
-   byNumber.set(number,node);
-  }else roots.push(node);
+  const parts=number.split(".");
+  let parent:SyllabusSubtopic|undefined;
+  for(let n=parts.length-1;n>1;n--){
+   parent=byNumber.get(parts.slice(0,n).join("."));
+   if(parent)break;
+  }
+  if(parent)parent.children.push(node);else roots.push(node);
+  byNumber.set(number,node);
  }
  return roots;
 }
