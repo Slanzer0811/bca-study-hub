@@ -4,6 +4,7 @@ import {ArrowLeft,CalendarDays,ClipboardList,ShieldCheck,Save,LogOut,MessageSqua
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import UserManagement,{ProfileSetup,ProfileEditor} from "./UserManagement";
+import UserActivity from "./UserActivity";
 type Props={page:string;onHome:()=>void;onProfileComplete?:()=>void};
 type Row={id:string;[key:string]:any};
 function promiseTimeout<T>(request:PromiseLike<T>,ms=12000,label="The request timed out. Please retry."):Promise<T>{
@@ -134,9 +135,10 @@ export default function RestoredFeatures({page,onHome,onProfileComplete}:Props){
    <p>{admin?"Manage users, assignments and feedback here. Edit published notes from the Official Notes page.":canManageContent?"Open a subject and edit its published notes directly from the Official Notes page.":"Choose the subjects you want to teach. The administrator will review each request separately."}</p>
   </section>
   {!canManageContent?<>{user?subjectRequestPanel:<div className="empty"><ShieldCheck/><h3>Sign in to request subject access</h3><p>Sign in to your Study Hub account first, then return here to request access.</p></div>}</>:<>
-   {admin&&<div className="tabs"><button className={tab==="assignments"?"active":""} onClick={()=>TAB("assignments")}>Assignments</button><button className={tab==="users"?"active":""} onClick={()=>TAB("users")}>Users</button><button className={tab==="suggestions"?"active":""} onClick={()=>{TAB("suggestions");void loadSuggestions()}}>Feedback</button></div>}
+   {admin&&<div className="tabs"><button className={tab==="assignments"?"active":""} onClick={()=>TAB("assignments")}>Assignments</button><button className={tab==="users"?"active":""} onClick={()=>TAB("users")}>Users</button><button className={tab==="activity"?"active":""} onClick={()=>TAB("activity")}>Activity</button><button className={tab==="suggestions"?"active":""} onClick={()=>{TAB("suggestions");void loadSuggestions()}}>Feedback</button></div>}
    {notice&&<p className="admin-notice">{notice}</p>}
-   {tab==="users"&&admin&&<UserManagement/>}\n   {!admin&&tab==="requests"&&subjectRequestPanel}
+   {tab==="users"&&admin&&<UserManagement/>}
+   {tab==="activity"&&admin&&<UserActivity/>}\n   {!admin&&tab==="requests"&&subjectRequestPanel}
    {!admin&&subjectRequestPanel}
    {admin&&tab==="assignments"&&<section className="admin-panel">
     <h2>Post an assignment</h2><p className="muted">Choose a section to target the assignment, or leave it for all sections. Students only see assignments for their section.</p>
