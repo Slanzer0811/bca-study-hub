@@ -407,3 +407,153 @@
 .practical-sample-warning strong{display:block;margin:1px 0 6px;color:#ffd39a;font:800 13px/1.4 Manrope,sans-serif}
 .practical-sample-warning p{margin:0;color:#e5c9a7;font-size:12px;line-height:1.75}
 @media(max-width:520px){.practical-sample-warning{grid-template-columns:30px minmax(0,1fr);gap:10px;padding:14px}.practical-sample-warning .warning-symbol{width:28px;height:28px}}
+
+
+/* Reading-first lesson typography and Markdown layout. */
+.topic-content .article {
+  padding: clamp(22px, 4vw, 46px);
+}
+.topic-content .markdown {
+  max-width: 860px;
+  margin: 0 auto;
+  color: #d5e0ed;
+  font-size: 16px;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+.topic-content .markdown > :first-child { margin-top: 0; }
+.topic-content .markdown h1,
+.topic-content .markdown h2,
+.topic-content .markdown h3,
+.topic-content .markdown h4 {
+  color: #f4f7fc;
+  line-height: 1.4;
+  letter-spacing: -0.2px;
+  scroll-margin-top: 100px;
+}
+.topic-content .markdown h1 {
+  margin: 0 0 22px;
+  font-size: clamp(25px, 3vw, 32px);
+}
+.topic-content .markdown h2 {
+  margin: 42px 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #344a63;
+  font-size: clamp(21px, 2.4vw, 25px);
+}
+.topic-content .markdown h3 {
+  margin: 30px 0 12px;
+  color: #a9d8ff;
+  font-size: 19px;
+}
+.topic-content .markdown h4 {
+  margin: 24px 0 10px;
+  font-size: 16px;
+}
+.topic-content .markdown p {
+  margin: 0 0 19px;
+}
+.topic-content .markdown strong {
+  color: #f3f7fc;
+  font-weight: 750;
+}
+.topic-content .markdown ul,
+.topic-content .markdown ol {
+  margin: 10px 0 24px;
+  padding-left: 28px;
+}
+.topic-content .markdown li {
+  padding: 4px 0 4px 4px;
+}
+.topic-content .markdown li::marker {
+  color: #79bff0;
+  font-weight: 700;
+}
+.topic-content .markdown blockquote {
+  margin: 22px 0 26px;
+  padding: 17px 20px;
+  border: 1px solid #355574;
+  border-left: 4px solid #70b9eb;
+  border-radius: 10px;
+  background: #172d44;
+  color: #e0edf9;
+}
+.topic-content .markdown blockquote p:last-child { margin-bottom: 0; }
+.topic-content .markdown hr {
+  height: 1px;
+  margin: 34px 0;
+  border: 0;
+  background: #344a63;
+}
+.topic-content .markdown table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 20px 0 28px;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border: 1px solid #3a526d;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.topic-content .markdown th {
+  background: #1c3854;
+  color: #eff7ff;
+  font-weight: 750;
+  text-align: left;
+}
+.topic-content .markdown td {
+  background: #13263b;
+  color: #d2dfed;
+}
+.topic-content .markdown th,
+.topic-content .markdown td {
+  min-width: 140px;
+  padding: 12px 15px;
+  border: 1px solid #344c66;
+  vertical-align: top;
+}
+.topic-content .markdown code:not(pre code) {
+  padding: 2px 6px;
+  border: 1px solid #35516b;
+  border-radius: 5px;
+  background: #0b1b2c;
+  color: #a9d8ff;
+  font-size: .9em;
+}
+.topic-content .markdown pre {
+  margin: 18px 0 26px;
+  padding: 18px;
+  border: 1px solid #304a64;
+  border-radius: 10px;
+  background: #081523;
+  color: #d5e7f8;
+  line-height: 1.75;
+}
+.topic-content .markdown a {
+  color: #8dccff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.topic-content .lesson-image-figure {
+  margin: 24px auto 30px;
+}
+.topic-content .lesson-image-figure img {
+  border: 1px solid #344c66;
+  border-radius: 12px;
+}
+.topic-content .lesson-image-figure figcaption {
+  margin-top: 8px;
+  color: #9fb2c8;
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 700px) {
+  .topic-content .article { padding: 20px 17px; }
+  .topic-content .markdown { font-size: 15px; line-height: 1.85; }
+  .topic-content .markdown h2 { margin-top: 34px; }
+  .topic-content .markdown h3 { margin-top: 25px; }
+  .topic-content .markdown th,
+  .topic-content .markdown td { padding: 10px 12px; }
+}
