@@ -264,3 +264,10 @@
  .sample-question-heading { padding:0 0 55px; }
  .sample-question-heading .unit-question-count { top:auto; right:auto; bottom:12px; }
 }
+
+
+/* Subject pages now show only the resource type relevant to the subject. */
+.subject-resource-heading{display:flex;align-items:center;gap:12px;margin:8px 0 22px;padding:0 0 14px;border-bottom:1px solid #2b3c54}
+.subject-resource-heading .eyebrow{margin:0}
+.subject-resource-heading h2{margin:0;color:#edf5ff;font:800 21px Manrope,sans-serif}
+@media(max-width:600px){.subject-resource-heading{align-items:flex-start;flex-direction:column;gap:6px}.subject-resource-heading h2{font-size:19px}}
