@@ -630,3 +630,10 @@
 .subject-lock-row,.unit-lock-row{flex-wrap:wrap}
 .subject-lock-row>.subject,.unit-lock-row>.unit-dashboard-card{flex:1 1 100%;min-width:0}
 .subject-lock-row>.content-lock-toggle,.subject-lock-row>.content-hide-toggle,.unit-lock-row>.content-lock-toggle,.unit-lock-row>.content-hide-toggle{flex:0 0 auto}
+
+/* Fix admin lock/hide controls overlapping adjacent subject cards */
+.subject-lock-row,.unit-lock-row{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:8px;min-width:0;width:100%;height:100%}
+.subject-lock-row>.subject,.unit-lock-row>.unit-dashboard-card{display:flex;flex:1 1 auto;width:100%;min-width:0;max-width:100%;height:100%;box-sizing:border-box}
+.subject-lock-row>.content-lock-toggle,.subject-lock-row>.content-hide-toggle,.unit-lock-row>.content-lock-toggle,.unit-lock-row>.content-hide-toggle{display:inline-flex;position:static;flex:0 0 auto;align-self:flex-start;width:auto;max-width:100%;min-height:34px;margin:0;box-sizing:border-box}
+.subject-lock-row>.content-hide-toggle,.unit-lock-row>.content-hide-toggle{margin-top:0}
+@media(max-width:620px){.subject-lock-row,.unit-lock-row{height:auto}.subject-lock-row>.subject,.unit-lock-row>.unit-dashboard-card{height:auto;min-height:210px}}
