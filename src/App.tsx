@@ -217,6 +217,18 @@ export default function App(){
   U(u.data||[]);L(l.data||[]);P(p.data||[]);E(u.error?.message||l.error?.message||p.error?.message||"");G(false);
  }
  useEffect(()=>{if(restoredSnapshot?.subject?.id)void restoreSubject(restoredSnapshot.subject.id)},[]);
+ useEffect(()=>{
+  if(!supabase||!subject?.id){I([]);return;}
+  let live=true;
+  async function loadSubjectQuestions(){
+   const {data,error}=await supabase!.from("important_questions").select("*").eq("subject_id",subject!.id).order("display_order");
+   if(!live)return;
+   if(error){E("Unable to load sample questions: "+error.message);I([]);return;}
+   I(data||[]);
+  }
+  void loadSubjectQuestions();
+  return()=>{live=false};
+ },[subject?.id]);
  useEffect(()=>{void home()},[isSignedIn]);
  async function home(){if(!supabase){E("Supabase environment variables are missing.");G(false);return}G(true);const [a,b,q]=await Promise.all([supabase.from("semesters").select("*").order("semester_number"),supabase.from("subjects").select("*").order("display_order"),supabase.from("important_questions").select("*").order("display_order")]);if(a.error||b.error||q.error)E(a.error?.message||b.error?.message||q.error?.message||"Unable to load");else{S(a.data||[]);J(b.data||[]);I(q.data||[])}G(false)}
  async function openSubject(s:Row){if(!supabase)return;let hasSubjectPermission=isAdmin||teacherSubjectIds.includes(s.id);if(!isAdmin&&!hasSubjectPermission){const {data:{user}}=await supabase.auth.getUser();if(user){const {data:assignment,error:assignmentError}=await supabase.from("teacher_subjects").select("subject_id").eq("user_id",user.id).eq("subject_id",s.id).maybeSingle();if(!assignmentError&&assignment){hasSubjectPermission=true;SET_TEACHER_SUBJECTS(current=>current.includes(s.id)?current:[...current,s.id]);}}}if(!hasSubjectPermission&&s.is_locked){window.alert("This subject is locked. Contact your administrator if you need access.");return;}AS(semesters.find(sem=>sem.id===s.semester_id)||null);A(s);B(null);AU(null);ATI(0);T(s.subject_type==="lab"?"practicals":"units");PG("subject");G(true);E("");const [u,l,p]=await Promise.all([supabase.from("units").select("*").eq("subject_id",s.id).order("display_order"),supabase.from("lessons").select("*").eq("subject_id",s.id).eq("is_published",true).order("display_order"),supabase.from("practicals").select("*").eq("subject_id",s.id).eq("is_published",true).order("display_order")]);U(u.data||[]);L(l.data||[]);P(p.data||[]);SET_ACTIVE_PRACTICAL_ID(p.data?.[0]?.id||null);E(u.error?.message||l.error?.message||p.error?.message||"");G(false)}
